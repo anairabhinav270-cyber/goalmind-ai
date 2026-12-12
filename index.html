@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoalMind AI — Football Predictor & Malayalam Voice</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --accent: #22c55e;
+      --accent2: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(160deg, #070b14, #101a2e);
+      color: var(--text);
+      padding: 18px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .header {
+      text-align: center;
+      padding: 14px;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .header h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+    .header p { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--accent2); }
+    label { display: block; margin-top: 10px; font-size: 0.9rem; color: #e2e8f0; }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #0b1222;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #061018;
+      background: var(--accent);
+    }
+    button.secondary {
+      background: var(--accent2);
+    }
+    button.stop {
+      background: var(--danger);
+      color: #fff;
+    }
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #09101d;
+      border: 1px solid rgba(34,197,94,0.35);
+      display: none;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .chat-log {
+      margin-top: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #09101d;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .msg-user { color: var(--accent2); margin-bottom: 8px; }
+    .msg-ai { color: #dcfce7; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚽ GoalMind AI</h1>
+      <p>Football Win/Loss Predictor + മലയാളം വോയ്സ് അസിസ്റ്റന്റ്</p>
+    </div>
+
+    <!-- 1. Football Win/Loss Predictor -->
+    <div class="card">
+      <h2>📊 Football Win / Loss Prediction</h2>
+      <label>ടീമിന്റെ പേര് (Team Name)</label>
+      <input id="teamName" type="text" placeholder="ഉദാഹരണം: Kerala Blasters / Arsenal" />
+
+      <label>കഴിഞ്ഞ 5 കളിയിലെ ജയങ്ങൾ (Recent Wins: 0 - 5)</label>
+      <input id="recentWins" type="number" min="0" max="5" value="3" />
+
+      <label>ശരാശരി അടിച്ച ഗോളുകൾ (Avg Goals Scored)</label>
+      <input id="goalsScored" type="number" step="0.1" min="0" max="10" value="1.6" />
+
+      <label>ശരാശരി വഴങ്ങിയ ഗോളുകൾ (Avg Goals Conceded)</label>
+      <input id="goalsConceded" type="number" step="0.1" min="0" max="10" value="1.0" />
+
+      <label>കളിക്കുന്നത് എവിടെ? (Venue)</label>
+      <select id="isHome">
+        <option value="1">Home (സ്വന്തം ഗ്രൗണ്ട്)</option>
+        <option value="0">Away (മറ്റൊരിടത്ത്)</option>
+      </select>
+
+      <button onclick="predictMatch()">Predict Win / Loss</button>
+
+      <div id="predictionBox" class="result-box"></div>
+    </div>
+
+    <!-- 2. Malayalam Voice Call / Assistant -->
+    <div class="card">
+      <h2>🎙️ മലയാളം വോയ്സ് കോൾ (Gemini AI)</h2>
+      <label>Gemini API Key</label>
+      <input id="apiKey" type="password" placeholder="AIza... (നിങ്ങളുടെ API Key ഇവിടെ നൽകുക)" />
+
+      <button id="talkBtn" class="secondary" onclick="startMalayalamVoice()">
+        📞 മലയാളത്തിൽ സംസാരിക്കുക (Tap to Speak)
+      </button>
+
+      <div id="voiceStatus" class="status">തയ്യാറാണ് — ബട്ടൺ അമർത്തി മലയാളത്തിൽ ചോദിക്കുക.</div>
+
+      <div id="chatLog" class="chat-log">
+        <div class="msg-ai"><b>AI:</b> നമസ്കാരം! ഫുട്ബോൾ പ്രെഡിക്ഷനെക്കുറിച്ചോ മറ്റെന്തെങ്കിലുമോ മലയാളത്തിൽ ചോദിക്കാം.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Football Win/Loss Probability Calculator
+    function predictMatch() {
+      const team = document.getElementById("teamName").value.trim() || "ഈ ടീം";
+      const wins = parseFloat(document.getElementById("recentWins").value) || 0;
+      const scored = parseFloat(document.getElementById("goalsScored").value) || 0;
+      const conceded = parseFloat(document.getElementById("goalsConceded").value) || 0;
+      const isHome = parseInt(document.getElementById("isHome").value, 10);
+
+      // Simple weighted score converted to probability (0.05 to 0.95)
+      let score =
+        (wins - 2.5) * 0.35 +
+        (scored - conceded) * 0.55 +
+        (isHome === 1 ? 0.35 : -0.2);
+
+      let prob = 1 / (1 + Math.exp(-score));
+      prob = Math.max(0.05, Math.min(0.95, prob));
+
+      const pct = (prob * 100).toFixed(1);
+      const isWin = prob >= 0.5;
+      const verdict = isWin ? "WIN 🎉" : "LOSS ❌";
+
+      const box = document.getElementById("predictionBox");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div style="font-size:1.15rem;font-weight:700;color:${isWin ? "#22c55e" : "#ef4444"}">
+          ${team}: ${verdict}
+        </div>
+        <div style="margin-top:6px;">Win സാധ്യത (Probability): <b>${pct}%</b></div>
+        <div style="margin-top:6px;color:#94a3b8;font-size:0.85rem;">
+          കുറിപ്പ്: ഇത് മുൻകാല സ്റ്റാറ്റിസ്റ്റിക്സ് അടിസ്ഥാനമാക്കിയുള്ള ലളിതമായ മാതൃകയാണ്.
+        </div>
+      `;
+    }
+
+    // Malayalam Speech Recognition + Gemini Text-to-Malayalam Voice Reply
+    function appendLog(sender, text, cls) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = cls;
+      div.innerHTML = `<b>${sender}:</b> ${text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function speakMalayalam(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ml-IN";
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function askGeminiMalayalam(promptText, apiKey) {
+      const statusEl = document.getElementById("voiceStatus");
+      statusEl.textContent = "AI മറുപടി തയ്യാറാക്കുന്നു...";
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        systemInstruction: {
+          parts: [{
+            text: "നീ GoalMind AI എന്ന മലയാളം വോയ്സ് അസിസ്റ്റന്റാണ്. ഉപയോക്താവിനോട് സൗഹൃദപരമായി, വ്യക്തവും ചെറുതുമായ മലയാളത്തിൽ മാത്രം മറുപടി നൽകുക. ഫുട്ബോൾ പ്രെഡിക്ഷനുകൾക്ക് കൃത്യത ഉറപ്പില്ലെന്നും അനാലിസിസ് മാത്രമാണെന്നും ആവശ്യമെങ്കിൽ ഓർമ്മിപ്പിക്കുക."
+          }]
+        },
+        contents: [{
+          role: "user",
+          parts: [{ text: promptText }]
+        }]
+      };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `API Error (${res.status})`);
+      }
+
+      const data = await res.json();
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "മറുപടി ലഭിച്ചില്ല.";
+      appendLog("AI", reply, "msg-ai");
+      speakMalayalam(reply);
+      statusEl.textContent = "മറുപടി പൂർത്തിയായി. വീണ്ടും സംസാരിക്കാൻ ബട്ടൺ അമർത്തുക.";
+    }
+
+    function startMalayalamVoice() {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const statusEl = document.getElementById("voiceStatus");
+
+      if (!apiKey) {
+        alert("ആദ്യം നിങ്ങളുടെ Gemini API Key നൽകുക!");
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("നിങ്ങളുടെ ബ്രൗസറിൽ വോയ്സ് റെക്കഗ്നിഷൻ പിന്തുണയില്ല. Google Chrome ഉപയോഗിച്ചു നോക്കുക.");
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ml-IN";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      statusEl.textContent = "🎤 കേൾക്കുന്നു... മലയാളത്തിൽ സംസാരിക്കൂ";
+
+      recognition.onresult = async (event) => {
+        const spokenText = event.results[0][0].transcript;
+        appendLog("നിങ്ങൾ", spokenText, "msg-user");
+        try {
+          await askGeminiMalayalam(spokenText, apiKey);
+        } catch (err) {
+          statusEl.textContent = "പിശക്: " + err.message;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        statusEl.textContent = "ശബ്ദം മനസ്സിലാക്കാൻ കഴിഞ്ഞില്ല (" + event.error + "). വീണ്ടും ശ്രമിക്കുക.";
+      };
+
+      recognition.start();
+    }
+  </script>
+</body>
+</html>
