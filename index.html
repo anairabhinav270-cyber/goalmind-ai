@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoalMind AI — Instant Matches, Predictor & Malayalam Voice</title>
+  <title>GoalMind AI — My Matches & Malayalam Voice</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -11,6 +11,7 @@
       --card2: #0c1426;
       --accent: #22c55e;
       --accent2: #38bdf8;
+      --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: rgba(255,255,255,0.09);
@@ -46,7 +47,8 @@
       border: 1px solid var(--border);
     }
     .card h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent2); }
-    input {
+    label { font-size: 0.84rem; color: var(--muted); display: block; margin-top: 8px; }
+    input, select {
       width: 100%;
       margin-top: 6px;
       padding: 11px 12px;
@@ -55,6 +57,11 @@
       background: #0b1222;
       color: var(--text);
       font-size: 0.95rem;
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     button {
       width: 100%;
@@ -69,6 +76,19 @@
       background: var(--accent);
     }
     button.secondary { background: var(--accent2); }
+    button.ghost {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.danger-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      margin-top: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
     .match-list {
       display: flex;
       flex-direction: column;
@@ -123,83 +143,308 @@
     }
     .msg-user { color: var(--accent2); margin-bottom: 8px; }
     .msg-ai { color: #dcfce7; margin-bottom: 12px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <h1>⚽ GoalMind AI</h1>
-      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — Instant Predictor & Voice</p>
+      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — എന്റെ മത്സരങ്ങൾ & മലയാളം വോയ്സ്</p>
     </div>
 
-    <!-- Next 10 Mixed Matches -->
+    <!-- Owner PIN & Direct Match Editor -->
     <div class="card">
-      <h2>🗓️ അടുത്ത 10 മത്സരങ്ങൾ (Select to Predict)</h2>
-      <p style="margin:0;font-size:0.84rem;color:var(--muted);">
-        6 ലീഗുകളിൽ നിന്നുള്ള അടുത്ത 10 മത്സരങ്ങൾ താഴെ കാണാം. ഏതെങ്കിലും ഒന്ന് തൊട്ട് തൽക്ഷണം Predict ചെയ്യുക.
-      </p>
-      <button onclick="renderNext10Matches()">🔄 Next 10 Matches ലിസ്റ്റ് കാണിക്കുക</button>
+      <h2>🔒 എന്റെ മത്സരങ്ങൾ ചേർക്കുക / എഡിറ്റ് ചെയ്യുക (നിങ്ങൾക്ക് മാത്രം)</h2>
+
+      <div id="pinLockedBox">
+        <label for="ownerPinInput">നിങ്ങളുടെ PIN നൽകുക (ആദ്യം തുറക്കുമ്പോൾ പുതിയ PIN സെറ്റ് ചെയ്യാം):</label>
+        <input id="ownerPinInput" type="password" placeholder="ഉദാ: 1234" />
+        <button onclick="unlockOwnerSection()">🔓 അൺലോക്ക് ചെയ്യുക</button>
+        <div id="pinStatus" class="status">ലോക്ക് ചെയ്തിരിക്കുന്നു — മറ്റുള്ളവർക്ക് കാണാൻ കഴിയില്ല.</div>
+      </div>
+
+      <div id="ownerUnlockedBox" class="hidden">
+        <div class="status" style="color:#4ade80;margin-bottom:8px;">✅ അൺലോക്ക് ചെയ്തു — ഇവിടെ ചേർക്കുന്ന മത്സരങ്ങൾ നിങ്ങൾക്ക് മാത്രമേ കാണൂ.</div>
+
+        <div class="row2">
+          <div>
+            <label for="newLeague">ലീഗ് (League)</label>
+            <select id="newLeague">
+              <option value="ISL">ISL</option>
+              <option value="Premier League">Premier League</option>
+              <option value="La Liga">La Liga</option>
+              <option value="UCL">UCL</option>
+              <option value="Bundesliga">Bundesliga</option>
+              <option value="Ligue 1">Ligue 1</option>
+            </select>
+          </div>
+          <div>
+            <label for="newTime">സമയം (Time)</label>
+            <input id="newTime" type="text" placeholder="ഇന്ന് • 7:30 PM IST" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="newTeamA">ടീം A</label>
+            <input id="newTeamA" type="text" placeholder="ഉദാ: Kerala Blasters" />
+          </div>
+          <div>
+            <label for="newTeamB">ടീം B</label>
+            <input id="newTeamB" type="text" placeholder="ഉദാ: Punjab FC" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="newStrengthA">ടീം A കരുത്ത് (50-95)</label>
+            <input id="newStrengthA" type="number" min="50" max="95" value="78" />
+          </div>
+          <div>
+            <label for="newStrengthB">ടീം B കരുത്ത് (50-95)</label>
+            <input id="newStrengthB" type="number" min="50" max="95" value="75" />
+          </div>
+        </div>
+
+        <button onclick="addPrivateMatch()">➕ എന്റെ ലിസ്റ്റിലേക്ക് ചേർക്കുക</button>
+        <button class="ghost" onclick="lockOwnerSection()">🔒 ലോക്ക് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Matches Selection List -->
+    <div class="card">
+      <h2>🗓️ മത്സരങ്ങൾ തിരഞ്ഞെടുക്കുക (Select to Predict)</h2>
+      <button onclick="renderMatches()">🔄 ലിസ്റ്റ് പുതുക്കുക</button>
       <div id="matchList" class="match-list"></div>
     </div>
 
-    <!-- Selected Match Prediction -->
+    <!-- Malayalam Prediction Box -->
     <div class="card">
-      <h2>📊 തിരഞ്ഞെടുത്ത മത്സരത്തിന്റെ Prediction</h2>
-      <input id="selectedMatchInput" type="text" placeholder="മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്യുക അല്ലെങ്കിൽ ടീം പേര് നൽകുക" />
-      <button onclick="predictMatchInstant()">⚡ ഈ മത്സരം Predict ചെയ്യുക</button>
+      <h2>📊 മലയാളം Prediction</h2>
+      <input id="selectedMatchInput" type="text" placeholder="മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്യുക" />
+      <button onclick="predictMatchInstant()">⚡ മലയാളത്തിൽ Predict ചെയ്യുക</button>
       <div id="predictionBox" class="result-box"></div>
     </div>
 
-    <!-- Malayalam Voice Call -->
+    <!-- Custom Malayalam Voice & Always Malayalam Reply -->
     <div class="card">
-      <h2>🎙️ മലയാളം വോയ്സ് കോൾ</h2>
+      <h2>🎙️ മലയാളം വോയ്സ് (ഇഷ്ടമുള്ള ശബ്ദം & എപ്പോഴും മലയാളം മറുപടി)</h2>
+
+      <label for="voiceSelect">നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ശബ്ദം തിരഞ്ഞെടുക്കുക:</label>
+      <select id="voiceSelect" onchange="previewSelectedVoice()"></select>
+
+      <label for="rateSelect">സംസാര വേഗത:</label>
+      <select id="rateSelect">
+        <option value="0.85">കുറച്ച് സാവധാനം (0.85x)</option>
+        <option value="1.0" selected>സാധാരണ (1.0x)</option>
+        <option value="1.15">കുറച്ച് വേഗത്തിൽ (1.15x)</option>
+      </select>
+
       <button id="talkBtn" class="secondary" onclick="startVoiceCall()">
-        📞 മലയാളത്തിൽ ചോദിക്കുക (Tap to Speak)
+        📞 ചോദിക്കുക (മലയാളത്തിൽ മറുപടി കേൾക്കാം)
       </button>
-      <div id="voiceStatus" class="status">തയ്യാറാണ് — ഏത് ടീമിനെക്കുറിച്ചോ മത്സരത്തെക്കുറിച്ചോ ചോദിക്കുക.</div>
+      <div id="voiceStatus" class="status">തയ്യാറാണ് — എന്ത് ചോദിച്ചാലും മലയാളത്തിൽ മറുപടി നൽകും.</div>
       <div id="chatLog" class="chat-log">
-        <div class="msg-ai"><b>AI:</b> നമസ്കാരം! മത്സരങ്ങൾ സെലക്ട് ചെയ്യാം അല്ലെങ്കിൽ മലയാളത്തിൽ ചോദിക്കാം.</div>
+        <div class="msg-ai"><b>AI:</b> നമസ്കാരം! എന്ത് ചോദിച്ചാലും ഞാൻ മലയാളത്തിൽ മറുപടി പറയും.</div>
       </div>
     </div>
   </div>
 
   <script>
-    const sampleNext10Matches = [
-      { league: "ISL", home: "Kerala Blasters", away: "Mohun Bagan SG", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WWDLW", formB: "WWWDW", strengthA: 72, strengthB: 84 },
-      { league: "Premier League", home: "Arsenal", away: "Liverpool", dateTime: "നാളെ • 1:30 AM IST", formA: "WWWDW", formB: "WDWWW", strengthA: 85, strengthB: 86 },
-      { league: "La Liga", home: "Real Madrid", away: "Barcelona", dateTime: "നാളെ • 8:45 PM IST", formA: "WWLWW", formB: "WWWWD", strengthA: 87, strengthB: 86 },
-      { league: "UCL", home: "Bayern Munich", away: "Inter Milan", dateTime: "ബുധൻ • 1:30 AM IST", formA: "WWDWW", formB: "WWDDW", strengthA: 85, strengthB: 83 },
-      { league: "Bundesliga", home: "Borussia Dortmund", away: "Bayer Leverkusen", dateTime: "വ്യാഴം • 1:00 AM IST", formA: "WDLWW", formB: "WWWDW", strengthA: 78, strengthB: 84 },
-      { league: "Ligue 1", home: "PSG", away: "Marseille", dateTime: "വെള്ളി • 1:15 AM IST", formA: "WWWWL", formB: "WDWWL", strengthA: 86, strengthB: 75 },
-      { league: "ISL", home: "FC Goa", away: "Bengaluru FC", dateTime: "ശനി • 7:30 PM IST", formA: "DWWLW", formB: "WWLDW", strengthA: 76, strengthB: 77 },
-      { league: "Premier League", home: "Manchester City", away: "Chelsea", dateTime: "ഞായർ • 10:00 PM IST", formA: "WDWWW", formB: "DLWWL", strengthA: 86, strengthB: 76 },
-      { league: "La Liga", home: "Atletico Madrid", away: "Real Sociedad", dateTime: "തിങ്കൾ • 1:30 AM IST", formA: "WWDDW", formB: "LDWDW", strengthA: 80, strengthB: 73 },
-      { league: "UCL", home: "AC Milan", away: "Atletico Madrid", dateTime: "ചൊവ്വ • 1:30 AM IST", formA: "DWLWW", formB: "WWDDW", strengthA: 77, strengthB: 80 }
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v1";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v1";
+
+    const publicMatches = [
+      { league: "ISL", home: "Kerala Blasters", away: "Punjab FC", dateTime: "Upcoming • 7:30 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 76, strengthB: 75 },
+      { league: "Premier League", home: "Arsenal", away: "Liverpool", dateTime: "Upcoming • 1:30 AM IST", formA: "WWWDW", formB: "WDWWW", strengthA: 85, strengthB: 86 },
+      { league: "La Liga", home: "Real Madrid", away: "Barcelona", dateTime: "Upcoming • 8:45 PM IST", formA: "WWLWW", formB: "WWWWD", strengthA: 87, strengthB: 86 },
+      { league: "UCL", home: "Bayern Munich", away: "Inter Milan", dateTime: "Upcoming • 1:30 AM IST", formA: "WWDWW", formB: "WWDDW", strengthA: 85, strengthB: 83 },
+      { league: "Bundesliga", home: "Borussia Dortmund", away: "Bayer Leverkusen", dateTime: "Upcoming • 1:00 AM IST", formA: "WDLWW", formB: "WWWDW", strengthA: 78, strengthB: 84 }
     ];
 
+    let isOwnerUnlocked = false;
     let selectedMatchObj = null;
+    let availableVoices = [];
 
-    function speakMalayalam(text) {
+    function getPrivateMatches() {
+      try {
+        const raw = localStorage.getItem(PRIVATE_MATCHES_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePrivateMatches(list) {
+      try {
+        localStorage.setItem(PRIVATE_MATCHES_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function unlockOwnerSection() {
+      const entered = document.getElementById("ownerPinInput").value.trim();
+      if (!entered) {
+        alert("ദയവായി ഒരു PIN നൽകുക!");
+        return;
+      }
+
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      if (!savedPin) {
+        localStorage.setItem(PIN_STORAGE_KEY, entered);
+        isOwnerUnlocked = true;
+        document.getElementById("pinLockedBox").classList.add("hidden");
+        document.getElementById("ownerUnlockedBox").classList.remove("hidden");
+        renderMatches();
+        alert("നിങ്ങളുടെ പുതിയ രഹസ്യ PIN സെറ്റ് ചെയ്തു!");
+        return;
+      }
+
+      if (entered === savedPin) {
+        isOwnerUnlocked = true;
+        document.getElementById("pinLockedBox").classList.add("hidden");
+        document.getElementById("ownerUnlockedBox").classList.remove("hidden");
+        renderMatches();
+      } else {
+        document.getElementById("pinStatus").textContent = "PIN തെറ്റാണ്! വീണ്ടും ശ്രമിക്കുക.";
+      }
+    }
+
+    function lockOwnerSection() {
+      isOwnerUnlocked = false;
+      document.getElementById("ownerPinInput").value = "";
+      document.getElementById("ownerUnlockedBox").classList.add("hidden");
+      document.getElementById("pinLockedBox").classList.remove("hidden");
+      document.getElementById("pinStatus").textContent = "ലോക്ക് ചെയ്തു — സ്വകാര്യ മത്സരങ്ങൾ മറച്ചു.";
+      renderMatches();
+    }
+
+    function addPrivateMatch() {
+      if (!isOwnerUnlocked) {
+        alert("ആദ്യം PIN നൽകി അൺലോക്ക് ചെയ്യുക!");
+        return;
+      }
+      const league = document.getElementById("newLeague").value || "ISL";
+      const home = document.getElementById("newTeamA").value.trim();
+      const away = document.getElementById("newTeamB").value.trim();
+      const dateTime = document.getElementById("newTime").value.trim() || "സ്വകാര്യ മത്സരം";
+      const sA = Math.max(50, Math.min(95, Number(document.getElementById("newStrengthA").value) || 76));
+      const sB = Math.max(50, Math.min(95, Number(document.getElementById("newStrengthB").value) || 75));
+
+      if (!home || !away) {
+        alert("രണ്ട് ടീമുകളുടെയും പേര് നൽകുക!");
+        return;
+      }
+
+      const priv = getPrivateMatches();
+      priv.unshift({
+        id: Date.now(),
+        league,
+        home,
+        away,
+        dateTime,
+        formA: "WWDLW",
+        formB: "WDLWW",
+        strengthA: sA,
+        strengthB: sB,
+        isPrivate: true
+      });
+      savePrivateMatches(priv);
+
+      document.getElementById("newTeamA").value = "";
+      document.getElementById("newTeamB").value = "";
+      document.getElementById("newTime").value = "";
+      renderMatches();
+      alert(`${home} vs ${away} നിങ്ങളുടെ സ്വകാര്യ ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
+    }
+
+    function deletePrivateMatch(event, id) {
+      event.stopPropagation();
+      if (!isOwnerUnlocked) return;
+      const updated = getPrivateMatches().filter(item => item.id !== id);
+      savePrivateMatches(updated);
+      renderMatches();
+    }
+
+    function getVisibleMatches() {
+      if (isOwnerUnlocked) {
+        return [...getPrivateMatches(), ...publicMatches];
+      }
+      return [...publicMatches];
+    }
+
+    function populateVoiceList() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const select = document.getElementById("voiceSelect");
+      const previousValue = select.value;
+      select.innerHTML = "";
+
+      if (!availableVoices.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "മലയാളം / സിസ്റ്റം വോയ്സ് (ml-IN)";
+        select.appendChild(opt);
+        return;
+      }
+
+      availableVoices.forEach((voice, index) => {
+        const isMl = voice.lang && voice.lang.toLowerCase().startsWith("ml");
+        const opt = document.createElement("option");
+        opt.value = String(index);
+        opt.textContent = `${isMl ? "⭐ മലയാളം: " : ""}${voice.name} (${voice.lang})`;
+        select.appendChild(opt);
+      });
+
+      if (previousValue && availableVoices[Number(previousValue)]) {
+        select.value = previousValue;
+      } else {
+        const mlIdx = availableVoices.findIndex(v => v.lang && v.lang.toLowerCase().startsWith("ml"));
+        if (mlIdx >= 0) select.value = String(mlIdx);
+      }
+    }
+
+    function speakMalayalamAlways(malayalamText) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
+      const utter = new SpeechSynthesisUtterance(malayalamText);
+      const select = document.getElementById("voiceSelect");
+      const chosenVoice = availableVoices[Number(select.value)];
+      const rate = Number(document.getElementById("rateSelect").value || 1.0);
+
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+      }
       utter.lang = "ml-IN";
-      utter.rate = 1.0;
+      utter.rate = rate;
       window.speechSynthesis.speak(utter);
     }
 
-    function renderNext10Matches() {
+    function previewSelectedVoice() {
+      speakMalayalamAlways("നമസ്കാരം! ഈ മലയാളം ശബ്ദം ഇപ്പോൾ തിരഞ്ഞെടുത്തിരിക്കുന്നു.");
+    }
+
+    if ("speechSynthesis" in window) {
+      populateVoiceList();
+      window.speechSynthesis.onvoiceschanged = populateVoiceList;
+    }
+
+    function renderMatches() {
       const listEl = document.getElementById("matchList");
       listEl.innerHTML = "";
+      const visible = getVisibleMatches();
 
-      sampleNext10Matches.forEach((m, idx) => {
+      visible.forEach((m, idx) => {
         const label = `${m.home} vs ${m.away} (${m.league})`;
+        const badge = m.isPrivate ? "🔒 എന്റേത് • " : "";
         const div = document.createElement("div");
         div.className = "match-item";
         div.innerHTML = `
-          <span class="league-tag">${m.league}</span>
+          <span class="league-tag">${badge}${m.league}</span>
           <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
-          <div class="match-meta">${m.dateTime} • Form: ${m.formA} vs ${m.formB}</div>
+          <div class="match-meta">${m.dateTime} • കരുത്ത്: ${m.strengthA} vs ${m.strengthB}</div>
+          ${m.isPrivate && isOwnerUnlocked ? `<button type="button" class="danger-btn" onclick="deletePrivateMatch(event, ${m.id})">🗑️ നീക്കം ചെയ്യുക</button>` : ""}
         `;
         div.onclick = () => {
           document.querySelectorAll(".match-item").forEach(el => el.classList.remove("selected"));
@@ -212,7 +457,7 @@
       });
     }
 
-    function computePredictionText(queryText, matchObj) {
+    function computeMalayalamPrediction(queryText, matchObj) {
       let sA = matchObj ? matchObj.strengthA : 75;
       let sB = matchObj ? matchObj.strengthB : 72;
 
@@ -232,13 +477,15 @@
       draw = Math.max(14, Math.min(32, draw));
       const winB = Math.max(10, 100 - winA - draw);
 
-      const nameA = matchObj ? matchObj.home : (queryText.split("vs")[0]?.trim() || "ടീം A");
-      const nameB = matchObj ? matchObj.away : (queryText.split("vs")[1]?.trim() || "ടീം B");
-      const league = matchObj ? matchObj.league : "Football";
+      const nameA = matchObj ? matchObj.home : (queryText.split("vs")[0]?.trim() || "ആദ്യ ടീം");
+      const nameB = matchObj ? matchObj.away : (queryText.split("vs")[1]?.trim() || "രണ്ടാമത്തെ ടീം");
+      const league = matchObj ? matchObj.league : "ഫുട്ബോൾ";
       const formA = matchObj ? matchObj.formA : "WWDLW";
       const formB = matchObj ? matchObj.formB : "WDLWW";
 
-      const fav = winA > winB ? `${nameA}-ന് മുൻതൂക്കം (${winA}%)` : `${nameB}-ന് മുൻതൂക്കം (${winB}%)`;
+      const favText = winA >= winB
+        ? `${nameA}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winA} ശതമാനം)`
+        : `${nameB}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winB} ശതമാനം)`;
 
       const displayText =
 `🏆 ലീഗ്: ${league}
@@ -248,35 +495,36 @@
 • ${nameA}: ${formA}
 • ${nameB}: ${formB}
 
-📊 സാധ്യത (Win / Draw / Loss):
-• ${nameA} Win: ${winA}%
-• Draw: ${draw}%
-• ${nameB} Win: ${winB}%
+📊 വിജയ / സമനില സാധ്യത:
+• ${nameA} ജയിക്കാൻ: ${winA}%
+• സമനില (Draw): ${draw}%
+• ${nameB} ജയിക്കാൻ: ${winB}%
 
-✅ ഫലം: ${fav}`;
+✅ മലയാളം വിലയിരുത്തൽ: ${favText}`;
 
-      const voiceText = `${nameA} വേഴ്സസ് ${nameB} മത്സരത്തിൽ ${nameA}-ന് ${winA} ശതമാനവും, സമനിലയ്ക്ക് ${draw} ശതമാനവും, ${nameB}-ന് ${winB} ശതമാനവും സാധ്യത കാണുന്നു. ${fav} ആണ്.`;
+      const voiceMalayalam = `${nameA} വേഴ്സസ് ${nameB} മത്സരത്തിൽ ${nameA} ജയിക്കാൻ ${winA} ശതമാനവും, സമനിലയ്ക്ക് ${draw} ശതമാനവും, ${nameB} ജയിക്കാൻ ${winB} ശതമാനവും സാധ്യതയാണ് കാണുന്നത്. ചുരുക്കത്തിൽ ${favText}.`;
 
-      return { displayText, voiceText };
+      return { displayText, voiceMalayalam };
     }
 
     function predictMatchInstant() {
       const inputVal = document.getElementById("selectedMatchInput").value.trim();
       if (!inputVal && !selectedMatchObj) {
-        alert("ആദ്യം ഒരു മത്സരം സെലക്ട് ചെയ്യുക അല്ലെങ്കിൽ ടീമിന്റെ പേര് നൽകുക!");
+        alert("ആദ്യം ഒരു മത്സരം തിരഞ്ഞെടുക്കുക!");
         return;
       }
 
-      const matched = selectedMatchObj || sampleNext10Matches.find(m =>
+      const all = getVisibleMatches();
+      const matched = selectedMatchObj || all.find(m =>
         inputVal.toLowerCase().includes(m.home.toLowerCase()) ||
         inputVal.toLowerCase().includes(m.away.toLowerCase())
       ) || null;
 
-      const { displayText, voiceText } = computePredictionText(inputVal, matched);
+      const { displayText, voiceMalayalam } = computeMalayalamPrediction(inputVal, matched);
       const box = document.getElementById("predictionBox");
       box.style.display = "block";
       box.textContent = displayText;
-      speakMalayalam(voiceText);
+      speakMalayalamAlways(voiceMalayalam);
     }
 
     function appendLog(sender, text, cls) {
@@ -302,33 +550,36 @@
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
-      statusEl.textContent = "🎤 കേൾക്കുന്നു... ഏത് ടീമിനെക്കുറിച്ചാണ് അറിയേണ്ടതെന്ന് പറയൂ";
+      statusEl.textContent = "🎤 കേൾക്കുന്നു... നിങ്ങൾക്ക് ചോദിക്കാനുള്ളത് പറയൂ";
 
       recognition.onresult = (event) => {
         const spokenText = event.results[0][0].transcript;
         appendLog("നിങ്ങൾ", spokenText, "msg-user");
 
-        const matched = sampleNext10Matches.find(m =>
+        const all = getVisibleMatches();
+        const matched = all.find(m =>
           spokenText.toLowerCase().includes(m.home.toLowerCase()) ||
           spokenText.toLowerCase().includes(m.away.toLowerCase()) ||
           spokenText.toLowerCase().includes(m.league.toLowerCase())
         ) || null;
 
-        const { voiceText } = computePredictionText(spokenText, matched);
-        appendLog("AI", voiceText, "msg-ai");
-        speakMalayalam(voiceText);
-        statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
+        const { voiceMalayalam } = computeMalayalamPrediction(spokenText, matched);
+        const replyMalayalam = `നിങ്ങൾ ചോദിച്ചതിന്റെ മലയാളം മറുപടി ഇതാ: ${voiceMalayalam}`;
+        appendLog("AI (മലയാളം)", replyMalayalam, "msg-ai");
+        speakMalayalamAlways(replyMalayalam);
+        statusEl.textContent = "മലയാളത്തിൽ മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
       };
 
       recognition.onerror = (event) => {
-        statusEl.textContent = "ശബ്ദം വ്യക്തമായില്ല (" + event.error + "). വീണ്ടും ശ്രമിക്കുക.";
+        const errMalayalam = "ശബ്ദം വ്യക്തമായി കേൾക്കാൻ കഴിഞ്ഞില്ല. ഒന്നുകൂടി വ്യക്തമായി പറയുക.";
+        statusEl.textContent = errMalayalam;
+        speakMalayalamAlways(errMalayalam);
       };
 
       recognition.start();
     }
 
-    // പേജ് തുറക്കുമ്പോൾ തന്നെ 10 മത്സരങ്ങൾ കാണിക്കുന്നു
-    renderNext10Matches();
+    renderMatches();
   </script>
 </body>
 </html>
