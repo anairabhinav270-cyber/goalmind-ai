@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="6V8qpkYMES1Jq_mSgu8HWdEfymc-UzBYibJzeyjDH_0" />
-  <title>GoalMind AI — Next 5 Matches, Win/Draw/Loss & Reason</title>
+  <title>GoalMind AI — Live Next 5 Matches, Win/Draw/Loss & Reason</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -165,10 +165,10 @@
   <div class="container">
     <div class="header">
       <h1 id="secretHeaderTitle" onclick="handleSecretTitleTap()">⚽ GoalMind AI</h1>
-      <p>Next 5 Matches • Win / Draw / Loss • Reason & Malayalam Voice</p>
+      <p>Auto Live Next 5 Matches • Win / Draw / Loss • Reason & Malayalam Voice</p>
     </div>
 
-    <!-- Secret Owner Panel (Visible only after 5 taps on GoalMind AI) -->
+    <!-- Secret Owner Panel (Tap ⚽ GoalMind AI 5 times) -->
     <div id="secretOwnerCard" class="card hidden">
       <h2>🔐 സ്വകാര്യ മോഡ് (നിങ്ങൾക്ക് മാത്രം)</h2>
 
@@ -183,9 +183,18 @@
       <div id="ownerUnlockedBox" class="hidden">
         <div class="status" style="color:#4ade80;margin-bottom:8px;">✅ സജീവമാക്കി — ഈ സെറ്റിംഗ്സുകൾ നിങ്ങൾക്ക് മാത്രം.</div>
 
-        <label for="ownerApiKeyInput">നിങ്ങളുടെ Gemini API Key:</label>
-        <input id="ownerApiKeyInput" type="password" placeholder="AIzaSy... (നിങ്ങളുടെ API Key ഇവിടെ നൽകുക)" />
-        <button onclick="saveOwnerApiKey()">API Key സേവ് ചെയ്യുക</button>
+        <!-- Football API Key for Auto Live Matches -->
+        <label for="ownerFootballKeyInput">⚽ Live Football API Key (api-sports.io):</label>
+        <input id="ownerFootballKeyInput" type="password" placeholder="API-Football Key ഇവിടെ നൽകുക (ഓട്ടോ അപ്ഡേറ്റിന്)" />
+        <button class="secondary" onclick="saveFootballApiKey()">⚽ Football API Key സേവ് ചെയ്യുക</button>
+        <div id="footballKeyStatusNote" class="status"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+        <!-- Gemini API Key for Malayalam AI & Reason -->
+        <label for="ownerApiKeyInput">🤖 Gemini API Key (മലയാളം AI & Reason):</label>
+        <input id="ownerApiKeyInput" type="password" placeholder="AIzaSy... (നിങ്ങളുടെ Gemini API Key)" />
+        <button onclick="saveOwnerApiKey()">Gemini API Key സേവ് ചെയ്യുക</button>
         <div id="apiKeyStatusNote" class="status"></div>
 
         <h3>🎙️ വോയ്സ് കസ്റ്റമൈസേഷൻ (നിങ്ങൾക്ക് മാത്രം)</h3>
@@ -232,7 +241,7 @@
           </div>
           <div>
             <label for="newTime">സമയം (Time)</label>
-            <input id="newTime" type="text" placeholder="ഇന്ന് • 7:30 PM IST" />
+            <input id="newTime" type="text" placeholder="ഇന്ന് • 9:30 PM IST" />
           </div>
         </div>
         <div class="row2">
@@ -250,11 +259,11 @@
       </div>
     </div>
 
-    <!-- Step 1: Upcoming Next 5 Matches -->
+    <!-- Step 1: Live Auto-Updating Next 5 Matches -->
     <div class="card">
       <h2>🗓️ 1. ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (Next 5 Matches)</h2>
-      <button onclick="renderMatches()">🔄 അടുത്ത 5 മത്സരങ്ങൾ കാണിക്കുക</button>
-      <div id="matchSourceNote" class="status">ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (IST) — ഒന്ന് സെലക്ട് ചെയ്യുക.</div>
+      <button onclick="loadMatches(true)">🔄 ലൈവ് അപ്‌ഡേറ്റ് ചെയ്യുക (Next 5)</button>
+      <div id="matchSourceNote" class="status">മത്സരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>
       <div id="matchList" class="match-list"></div>
     </div>
 
@@ -264,10 +273,8 @@
       <input id="selectedMatchInput" type="text" placeholder="മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്യുക അല്ലെങ്കിൽ ടീം പേര് നൽകുക" />
       <button onclick="predictMatch()">⚡ Win / Draw / Loss കാണിക്കുക</button>
 
-      <!-- Win / Draw / Loss Result -->
       <div id="predictionBox" class="result-box"></div>
 
-      <!-- Reason Button (Appears right after Win/Draw/Loss) -->
       <button id="reasonBtn" class="reason-btn hidden" onclick="showPredictionReason()">💡 കാരണം (Reason)</button>
       <div id="reasonBox" class="reason-box"></div>
     </div>
@@ -292,38 +299,21 @@
   <script>
     const PIN_STORAGE_KEY = "goalmind_owner_pin_v24";
     const API_KEY_STORAGE = "goalmind_owner_gemini_key_v24";
+    const FOOTBALL_KEY_STORAGE = "goalmind_owner_football_key_v25";
     const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v24";
     const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v24";
-    const GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const GEMINI_MODEL = "gemini-2.5-flash";
 
-    // Earliest upcoming 5 matches in IST (Dec 13, 2026)
-    const next5Matches = [
-      {
-        league: "ISL",
-        home: "Mumbai City FC",
-        away: "East Bengal FC",
-        dateTime: "ഇന്ന് • 5:00 PM IST",
-        formA: "WWDLW",
-        formB: "WDLWW",
-        strengthA: 81,
-        strengthB: 76,
-        reasonNote: "മുംബൈ ഫുട്ബോൾ അരീനയിലെ ഹോം അഡ്വാന്റേജും പന്തടക്കത്തിലെ മികവും മുംബൈ സിറ്റി എഫ്‌സിക്ക് കൂടുതൽ വിജയസാധ്യത നൽകുന്നു; ഈസ്റ്റ് ബംഗാൾ കൗണ്ടർ അറ്റാക്കിലൂടെ ശക്തമായി തിരിച്ചടിക്കാൻ സാധ്യതയുണ്ട്."
-      },
-      {
-        league: "La Liga",
-        home: "Atletico Madrid",
-        away: "Valencia CF",
-        dateTime: "ഇന്ന് • 6:30 PM IST",
-        formA: "WWLDW",
-        formB: "LDWLW",
-        strengthA: 84,
-        strengthB: 74,
-        reasonNote: "ഹോം ഗ്രൗണ്ടിലെ ശക്തമായ ഡിഫൻസീവ് സംഘടനയും അറ്റാക്കിംഗ് നിരയുടെ മൂർച്ചയും അത്‌ലറ്റിക്കോ മാഡ്രിഡിന് വ്യക്തമായ മുൻതൂക്കം നൽകുന്നു."
-      },
+    // Major League IDs in API-Football (ISL: 323, EPL: 39, La Liga: 140, UCL: 2, Bundesliga: 78, Serie A: 135, Ligue 1: 61)
+    const MAJOR_LEAGUE_IDS = new Set([323, 39, 140, 2, 78, 135, 61]);
+
+    // Backup matches if Football API Key is not yet entered
+    const backupMatches = [
       {
         league: "ISL",
         home: "Churchill Brothers FC Goa",
         away: "FC Goa",
+        kickoff: "2026-12-13T19:30:00+05:30",
         dateTime: "ഇന്ന് • 7:30 PM IST",
         formA: "WDLWD",
         formB: "WWLDW",
@@ -335,6 +325,7 @@
         league: "Premier League",
         home: "Arsenal FC",
         away: "AFC Bournemouth",
+        kickoff: "2026-12-13T19:30:00+05:30",
         dateTime: "ഇന്ന് • 7:30 PM IST",
         formA: "WWWDW",
         formB: "WDLWW",
@@ -346,12 +337,37 @@
         league: "Premier League",
         home: "Brighton & Hove Albion",
         away: "Everton FC",
+        kickoff: "2026-12-13T19:30:00+05:30",
         dateTime: "ഇന്ന് • 7:30 PM IST",
         formA: "WLDWW",
         formB: "LDLWD",
         strengthA: 80,
         strengthB: 73,
         reasonNote: "സ്വന്തം തട്ടകത്തിലെ ആക്രമണ ശൈലിയും എവർട്ടണിന്റെ എവേ മത്സരങ്ങളിലെ സ്ഥിരതക്കുറവും ബ്രൈടണിന് അനുകൂലമാകുന്നു."
+      },
+      {
+        league: "Premier League",
+        home: "Manchester City",
+        away: "West Ham United",
+        kickoff: "2026-12-13T22:00:00+05:30",
+        dateTime: "ഇന്ന് • 10:00 PM IST",
+        formA: "WWWDW",
+        formB: "LDWLL",
+        strengthA: 89,
+        strengthB: 75,
+        reasonNote: "ഇത്തിഹാദ് സ്റ്റേഡിയത്തിലെ മാഞ്ചസ്റ്റർ സിറ്റിയുടെ പന്തടക്കവും ആക്രമണ മികവും അവർക്ക് വിജയസാധ്യത വർദ്ധിപ്പിക്കുന്നു."
+      },
+      {
+        league: "La Liga",
+        home: "FC Barcelona",
+        away: "Real Sociedad",
+        kickoff: "2026-12-13T23:30:00+05:30",
+        dateTime: "ഇന്ന് • 11:30 PM IST",
+        formA: "WWWWL",
+        formB: "WDLWD",
+        strengthA: 86,
+        strengthB: 78,
+        reasonNote: "ബാഴ്സലോണയുടെ മുന്നേറ്റ നിരയുടെ മികച്ച ഫോമും ഹോം ഗ്രൗണ്ട് ആനുകൂല്യവും അവർക്ക് മുൻതൂക്കം നൽകുന്നു."
       }
     ];
 
@@ -361,9 +377,8 @@
     let selectedMatchObj = null;
     let lastPredictionContext = null;
     let availableVoices = [];
-    let currentMatches = [...next5Matches];
+    let currentMatches = [];
 
-    // 1-minute voice call state
     let recognition = null;
     let isListening = false;
     let callTimer = null;
@@ -394,14 +409,20 @@
       document.getElementById("ownerUnlockedBox").classList.add("hidden");
       document.getElementById("pinLockedBox").classList.remove("hidden");
       document.getElementById("secretOwnerCard").classList.add("hidden");
-      renderMatches();
+      loadMatches(false);
     }
 
-    function updateApiKeyIndicator() {
+    function updateApiKeyIndicators() {
       const note = document.getElementById("apiKeyStatusNote");
-      if (!note) return;
-      const k = getStoredApiKey();
-      note.textContent = k ? `✅ API Key സേവ് ചെയ്തിട്ടുണ്ട് (${k.slice(0, 6)}...)` : "⚠️ നിലവിൽ API Key സേവ് ചെയ്തിട്ടില്ല.";
+      if (note) {
+        const k = getStoredApiKey();
+        note.textContent = k ? `✅ Gemini API Key സേവ് ചെയ്തിട്ടുണ്ട് (${k.slice(0, 6)}...)` : "⚠️ നിലവിൽ Gemini API Key സേവ് ചെയ്തിട്ടില്ല.";
+      }
+      const fNote = document.getElementById("footballKeyStatusNote");
+      if (fNote) {
+        const fk = getStoredFootballKey();
+        fNote.textContent = fk ? `✅ Live Football API Key സജീവമാണ് (${fk.slice(0, 6)}...)` : "⚠️ Live Football API Key നൽകിയിട്ടില്ല (നൽകിയാൽ ഓരോ മത്സരവും താനെ അപ്ഡേറ്റ് ആകും).";
+      }
     }
 
     function unlockOwnerSection() {
@@ -417,10 +438,10 @@
         isOwnerUnlocked = true;
         document.getElementById("pinLockedBox").classList.add("hidden");
         document.getElementById("ownerUnlockedBox").classList.remove("hidden");
-        document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
-        updateApiKeyIndicator();
+        document.getElementById("ownerApiKeyInput").value = getStoredApiKey();
+        document.getElementById("ownerFootballKeyInput").value = getStoredFootballKey();
+        updateApiKeyIndicators();
         populateVoiceList();
-        renderMatches();
         alert("പുതിയ രഹസ്യ PIN സെറ്റ് ചെയ്തു!");
         return;
       }
@@ -429,13 +450,29 @@
         isOwnerUnlocked = true;
         document.getElementById("pinLockedBox").classList.add("hidden");
         document.getElementById("ownerUnlockedBox").classList.remove("hidden");
-        document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
-        updateApiKeyIndicator();
+        document.getElementById("ownerApiKeyInput").value = getStoredApiKey();
+        document.getElementById("ownerFootballKeyInput").value = getStoredFootballKey();
+        updateApiKeyIndicators();
         populateVoiceList();
-        renderMatches();
       } else {
         document.getElementById("pinStatus").textContent = "PIN തെറ്റാണ്! വീണ്ടും ശ്രമിക്കുക.";
       }
+    }
+
+    function saveFootballApiKey() {
+      if (!isOwnerUnlocked) return;
+      const key = document.getElementById("ownerFootballKeyInput").value.trim();
+      if (!key) {
+        localStorage.removeItem(FOOTBALL_KEY_STORAGE);
+        updateApiKeyIndicators();
+        alert("Football API Key നീക്കം ചെയ്തു.");
+        loadMatches(false);
+        return;
+      }
+      localStorage.setItem(FOOTBALL_KEY_STORAGE, key);
+      updateApiKeyIndicators();
+      alert("Live Football API Key സേവ് ചെയ്തു! ഇനി മത്സരങ്ങൾ താനെ അപ്ഡേറ്റ് ആകും.");
+      loadMatches(true);
     }
 
     function saveOwnerApiKey() {
@@ -443,19 +480,21 @@
       const key = document.getElementById("ownerApiKeyInput").value.trim();
       if (!key) {
         localStorage.removeItem(API_KEY_STORAGE);
-        updateApiKeyIndicator();
-        alert("API Key നീക്കം ചെയ്തു.");
-        renderMatches();
+        updateApiKeyIndicators();
+        alert("Gemini API Key നീക്കം ചെയ്തു.");
         return;
       }
       localStorage.setItem(API_KEY_STORAGE, key);
-      updateApiKeyIndicator();
-      alert("API Key സേവ് ചെയ്തു!");
-      renderMatches();
+      updateApiKeyIndicators();
+      alert("Gemini API Key സേവ് ചെയ്തു!");
     }
 
     function getStoredApiKey() {
       return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    }
+
+    function getStoredFootballKey() {
+      return (localStorage.getItem(FOOTBALL_KEY_STORAGE) || "").trim();
     }
 
     function getPrivateMatches() {
@@ -503,7 +542,7 @@
       document.getElementById("newTeamA").value = "";
       document.getElementById("newTeamB").value = "";
       document.getElementById("newTime").value = "";
-      renderMatches();
+      loadMatches(false);
       alert(`${home} vs ${away} ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
     }
 
@@ -614,22 +653,35 @@
       window.speechSynthesis.onvoiceschanged = populateVoiceList;
     }
 
-    function formatUtcToIstText(rawTimeStr) {
-      const str = String(rawTimeStr || "");
-      const isoMatch = str.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z/i);
-      if (isoMatch) {
-        const d = new Date(isoMatch[0]);
-        if (!Number.isNaN(d.getTime())) {
-          const istFormatted = d.toLocaleTimeString("en-IN", {
-            timeZone: "Asia/Kolkata",
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true
-          });
-          return `ഇന്ന് • ${istFormatted} IST`;
-        }
-      }
-      return str.replace(/UTC/gi, "IST");
+    function formatIsoToIstDisplay(isoDateString) {
+      const d = new Date(isoDateString);
+      if (Number.isNaN(d.getTime())) return "IST";
+      const now = new Date();
+      const istTime = d.toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+      const istDate = d.toLocaleDateString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "short"
+      });
+      const todayDate = now.toLocaleDateString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "short"
+      });
+      return `${istDate === todayDate ? "ഇന്ന്" : istDate} • ${istTime} IST`;
+    }
+
+    function isMatchStillActive(matchObj) {
+      if (!matchObj.kickoff) return true;
+      const kickoffTime = new Date(matchObj.kickoff).getTime();
+      if (Number.isNaN(kickoffTime)) return true;
+      const twoHoursMs = 2 * 60 * 60 * 1000;
+      return Date.now() < (kickoffTime + twoHoursMs);
     }
 
     function drawMatchCards(matchesArray) {
@@ -641,25 +693,79 @@
 
       topFive.forEach((m, idx) => {
         const badge = m.isPrivate ? "🔒 എന്റേത് • " : "";
-        const displayTime = formatUtcToIstText(m.dateTime);
         const div = document.createElement("div");
         div.className = "match-item";
         div.innerHTML = `
           <span class="league-tag">${badge}${m.league}</span>
           <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
-          <div class="match-meta">${displayTime}</div>
+          <div class="match-meta">${m.dateTime}</div>
         `;
         div.onclick = () => selectMatchByIndex(idx);
         listEl.appendChild(div);
       });
     }
 
-    function renderMatches() {
+    async function fetchLiveUpcomingMatches(footballApiKey) {
+      const res = await fetch("https://v3.football.api-sports.io/fixtures?next=20", {
+        method: "GET",
+        headers: {
+          "x-apisports-key": footballApiKey
+        }
+      });
+      if (!res.ok) throw new Error("Football API HTTP " + res.status);
+      const data = await res.json();
+      const fixtures = Array.isArray(data?.response) ? data.response : [];
+      if (fixtures.length === 0) throw new Error("No upcoming fixtures returned");
+
+      const majorOnly = fixtures.filter(f => MAJOR_LEAGUE_IDS.has(f?.league?.id));
+      const chosenPool = majorOnly.length >= 5 ? majorOnly : fixtures;
+
+      return chosenPool.slice(0, 5).map(f => {
+        const homeName = f?.teams?.home?.name || "Home Team";
+        const awayName = f?.teams?.away?.name || "Away Team";
+        const leagueName = f?.league?.name || "Football";
+        const isoDate = f?.fixture?.date || "";
+        return {
+          league: leagueName,
+          home: homeName,
+          away: awayName,
+          kickoff: isoDate,
+          dateTime: formatIsoToIstDisplay(isoDate),
+          formA: "WWDLW",
+          formB: "WDLWW",
+          strengthA: 78,
+          strengthB: 75,
+          reasonNote: `${leagueName} പോരാട്ടത്തിൽ ${homeName} ടീമിന്റെ ഹോം അഡ്വാന്റേജും സമീപകാല പ്രകടനവും ${awayName} ടീമിനെതിരെ നിർണ്ണായകമാകും.`
+        };
+      });
+    }
+
+    async function loadMatches(forceRefresh = false) {
       const noteEl = document.getElementById("matchSourceNote");
       const priv = getPrivateMatches();
-      drawMatchCards([...priv, ...next5Matches].slice(0, 5));
-      if (noteEl) {
-        noteEl.textContent = "✅ ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (IST) — ഒന്ന് സെലക്ട് ചെയ്യുക.";
+      const footballKey = getStoredFootballKey();
+
+      if (footballKey) {
+        if (noteEl) noteEl.textContent = "⏳ ലൈവ് മത്സരങ്ങൾ ഇന്റർനെറ്റിൽ നിന്ന് ലോഡ് ചെയ്യുന്നു...";
+        try {
+          const liveList = await fetchLiveUpcomingMatches(footballKey);
+          drawMatchCards([...priv, ...liveList].slice(0, 5));
+          if (noteEl) {
+            noteEl.textContent = "🟢 ലൈവ് അപ്‌ഡേറ്റ് സജീവം — ഓരോ മത്സരം കഴിയുമ്പോഴും പുതിയവ താനെ വരും.";
+          }
+          return;
+        } catch (err) {
+          if (noteEl) {
+            noteEl.textContent = "⚠️ ലൈവ് API ബന്ധിപ്പിക്കാൻ കഴിഞ്ഞില്ല (കീ പരിശോധിക്കുക) — ബാക്കപ്പ് ലിസ്റ്റ് കാണിക്കുന്നു.";
+          }
+        }
+      }
+
+      const activeBackup = backupMatches.filter(isMatchStillActive);
+      const fallbackPool = activeBackup.length > 0 ? activeBackup : backupMatches;
+      drawMatchCards([...priv, ...fallbackPool].slice(0, 5));
+      if (noteEl && !footballKey) {
+        noteEl.textContent = "✅ ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (IST) — ഓട്ടോ അപ്‌ഡേറ്റിനായി സ്വകാര്യ മോഡിൽ Football API Key ചേർക്കുക.";
       }
     }
 
@@ -678,13 +784,14 @@
       let sA = matchObj ? matchObj.strengthA : 76;
       let sB = matchObj ? matchObj.strengthB : 73;
 
-      if (!matchObj) {
-        let hash = 0;
-        for (let i = 0; i < queryText.length; i++) {
-          hash = (hash * 31 + queryText.charCodeAt(i)) % 1000;
-        }
-        sA = 66 + (hash % 20);
-        sB = 66 + ((hash * 7) % 20);
+      let hash = 0;
+      for (let i = 0; i < queryText.length; i++) {
+        hash = (hash * 31 + queryText.charCodeAt(i)) % 1000;
+      }
+
+      if (!matchObj || (sA === 78 && sB === 75)) {
+        sA = 68 + (hash % 18);
+        sB = 66 + ((hash * 7) % 18);
       }
 
       const diff = sA - sB;
@@ -832,7 +939,7 @@
         return `${pred.shortVoiceText} കാരണം: ${pred.defaultReason}`;
       }
 
-      const listPreview = currentMatches.map(m => `${m.home} vs ${m.away} (${formatUtcToIstText(m.dateTime)})`).join(", ");
+      const listPreview = currentMatches.map(m => `${m.home} vs ${m.away} (${m.dateTime})`).join(", ");
       return `ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (IST): ${listPreview}. മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്താൽ Win/Draw/Loss കാണാം.`;
     }
 
@@ -1011,7 +1118,9 @@
       }
     }
 
-    renderMatches();
+    // Auto-refresh live matches every 5 minutes while page is open
+    loadMatches(false);
+    setInterval(() => loadMatches(false), 5 * 60 * 1000);
   </script>
 </body>
 </html>
