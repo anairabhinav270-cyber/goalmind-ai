@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoalMind AI — YouTuber Azif Malayalam Voice</title>
+  <title>GoalMind AI — Matches, Predictor & Voice</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -11,7 +11,6 @@
       --card2: #0c1426;
       --accent: #22c55e;
       --accent2: #38bdf8;
-      --yt: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: rgba(255,255,255,0.09);
@@ -53,6 +52,7 @@
       border: 1px solid var(--border);
     }
     .card h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent2); }
+    .card h3 { margin: 14px 0 6px; font-size: 0.98rem; color: var(--accent); }
     label { font-size: 0.84rem; color: var(--muted); display: block; margin-top: 8px; }
     input, select {
       width: 100%;
@@ -82,7 +82,6 @@
       background: var(--accent);
     }
     button.secondary { background: var(--accent2); }
-    button.yt-btn { background: var(--yt); color: #ffffff; }
     button.ghost {
       background: rgba(255,255,255,0.08);
       color: var(--text);
@@ -141,7 +140,7 @@
       line-height: 1.5;
     }
     .msg-user { color: var(--accent2); margin-bottom: 8px; }
-    .msg-ai { color: #fecaca; margin-bottom: 12px; }
+    .msg-ai { color: #dcfce7; margin-bottom: 12px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -150,7 +149,7 @@
     <!-- Tap GoalMind AI 5 times within 4 seconds to reveal Secret Owner Panel -->
     <div class="header">
       <h1 id="secretHeaderTitle" onclick="handleSecretTitleTap()">⚽ GoalMind AI</h1>
-      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — YouTuber Azif Voice</p>
+      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — Malayalam Predictor & Voice</p>
     </div>
 
     <!-- Secret Owner Panel (Visible only after 5 taps on GoalMind AI) -->
@@ -166,14 +165,42 @@
       </div>
 
       <div id="ownerUnlockedBox" class="hidden">
-        <div class="status" style="color:#4ade80;margin-bottom:8px;">✅ സജീവമാക്കി — ഈ API Key-യും സ്വകാര്യ മാച്ചുകളും നിങ്ങൾക്ക് മാത്രം.</div>
+        <div class="status" style="color:#4ade80;margin-bottom:8px;">✅ സജീവമാക്കി — ഈ സെറ്റിംഗ്സുകൾ നിങ്ങൾക്ക് മാത്രം.</div>
 
         <label for="ownerApiKeyInput">നിങ്ങളുടെ Gemini API Key:</label>
         <input id="ownerApiKeyInput" type="password" placeholder="AIzaSy... (നിങ്ങളുടെ API Key ഇവിടെ നൽകുക)" />
         <button onclick="saveOwnerApiKey()">API Key സേവ് ചെയ്യുക</button>
 
+        <h3>🎙️ വോയ്സ് കസ്റ്റമൈസേഷൻ (നിങ്ങൾക്ക് മാത്രം)</h3>
+        <label for="voiceSelect">ശബ്ദം തിരഞ്ഞെടുക്കുക:</label>
+        <select id="voiceSelect" onchange="onVoiceChanged()"></select>
+
+        <div class="row2">
+          <div>
+            <label for="rateSelect">വേഗത (Speed):</label>
+            <select id="rateSelect" onchange="saveVoicePrefs()">
+              <option value="0.8">കുറച്ച് സാവധാനം (0.8x)</option>
+              <option value="0.9">കുറഞ്ഞത് (0.9x)</option>
+              <option value="1.0" selected>സാധാരണ (1.0x)</option>
+              <option value="1.15">വേഗത്തിൽ (1.15x)</option>
+              <option value="1.3">കൂടുതൽ വേഗം (1.3x)</option>
+            </select>
+          </div>
+          <div>
+            <label for="pitchSelect">ശബ്ദ ഉയരം (Pitch):</label>
+            <select id="pitchSelect" onchange="saveVoicePrefs()">
+              <option value="0.8">താഴ്ന്നത് (0.8)</option>
+              <option value="1.0" selected>സാധാരണ (1.0)</option>
+              <option value="1.2">ഉയർന്നത് (1.2)</option>
+              <option value="1.4">കൂടുതൽ ഉയർന്നത് (1.4)</option>
+            </select>
+          </div>
+        </div>
+        <button class="ghost" onclick="previewCustomVoice()">🔊 സെറ്റ് ചെയ്ത വോയ്സ് കേട്ട് നോക്കുക</button>
+
         <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
 
+        <h3>➕ സ്വകാര്യ മത്സരം ചേർക്കുക</h3>
         <div class="row2">
           <div>
             <label for="newLeague">ലീഗ് (League)</label>
@@ -221,49 +248,24 @@
       <div id="predictionBox" class="result-box"></div>
     </div>
 
-    <!-- YouTuber Azif Voice Selector & Always Malayalam Reply (Available for everyone) -->
+    <!-- Malayalam Voice Call (Available for everyone; voice customization is inside 5-tap owner panel) -->
     <div class="card">
-      <h2>🎥 YouTuber Azif വോയ്സ് (Malayalam Creator Style)</h2>
-
-      <label for="voiceSelect">ശബ്ദം / വോയ്സ് സ്റ്റൈൽ തിരഞ്ഞെടുക്കുക:</label>
-      <select id="voiceSelect" onchange="onVoiceChanged()"></select>
-
-      <div class="row2">
-        <div>
-          <label for="rateSelect">വേഗത (Speed):</label>
-          <select id="rateSelect" onchange="saveVoicePrefs()">
-            <option value="1.05" selected>യൂട്യൂബർ എനർജി (1.05x)</option>
-            <option value="0.95">കുറച്ച് സാവധാനം (0.95x)</option>
-            <option value="1.15">വേഗത്തിൽ (1.15x)</option>
-          </select>
-        </div>
-        <div>
-          <label for="pitchSelect">ശബ്ദ ഉയരം (Pitch):</label>
-          <select id="pitchSelect" onchange="saveVoicePrefs()">
-            <option value="1.02" selected>യൂട്യൂബർ ടോൺ (Creator)</option>
-            <option value="0.88">കുറച്ച് ഗൗരവം (Low)</option>
-            <option value="1.15">ഉയർന്നത് (High)</option>
-          </select>
-        </div>
-      </div>
-
-      <button class="yt-btn" onclick="previewAzifVoice()">🎥 YouTuber Azif ശബ്ദം കേട്ട് നോക്കുക</button>
-
+      <h2>📞 മലയാളം വോയ്സ് കോൾ (Ask in Malayalam)</h2>
       <button id="talkBtn" class="secondary" onclick="startVoiceCall()">
-        📞 ചോദിക്കുക (YouTuber Azif ശൈലിയിൽ മലയാളം മറുപടി)
+        📞 ചോദിക്കുക (മലയാളത്തിൽ മറുപടി)
       </button>
-      <div id="voiceStatus" class="status">YouTuber Azif വോയ്സ് തയ്യാറാണ് — എന്ത് ചോദിച്ചാലും മലയാളത്തിൽ മറുപടി നൽകും.</div>
+      <div id="voiceStatus" class="status">വോയ്സ് കോൾ തയ്യാറാണ് — ബട്ടൺ അമർത്തി ചോദ്യം ചോദിക്കുക.</div>
       <div id="chatLog" class="chat-log">
-        <div class="msg-ai"><b>🎥 Azif Style AI:</b> എന്താണ് മച്ചാനെ, എല്ലാവർക്കും സുഖമല്ലേ? കളി കാര്യങ്ങൾ ചോദിച്ചോളൂ, ഞാൻ മലയാളത്തിൽ പറഞ്ഞു തരാം!</div>
+        <div class="msg-ai"><b>AI:</b> നമസ്കാരം! മത്സരങ്ങളെക്കുറിച്ചോ ഫുട്ബോളിനെക്കുറിച്ചോ ചോദിക്കാം; മലയാളത്തിൽ മറുപടി ലഭിക്കും.</div>
       </div>
     </div>
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "goalmind_owner_pin_v10";
-    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v10";
-    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v10";
-    const VOICE_PREF_KEY = "goalmind_preferred_voice_v10";
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v13";
+    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v13";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v13";
+    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v13";
 
     const publicMatches = [
       { league: "ISL", home: "Kerala Blasters", away: "Punjab FC", dateTime: "Upcoming • 7:30 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 76, strengthB: 75 },
@@ -319,6 +321,7 @@
         document.getElementById("pinLockedBox").classList.add("hidden");
         document.getElementById("ownerUnlockedBox").classList.remove("hidden");
         document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+        populateVoiceList();
         renderMatches();
         alert("പുതിയ രഹസ്യ PIN സെറ്റ് ചെയ്തു!");
         return;
@@ -329,6 +332,7 @@
         document.getElementById("pinLockedBox").classList.add("hidden");
         document.getElementById("ownerUnlockedBox").classList.remove("hidden");
         document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+        populateVoiceList();
         renderMatches();
       } else {
         document.getElementById("pinStatus").textContent = "PIN തെറ്റാണ്! വീണ്ടും ശ്രമിക്കുക.";
@@ -397,7 +401,7 @@
       document.getElementById("newTeamB").value = "";
       document.getElementById("newTime").value = "";
       renderMatches();
-      alert(`${home} vs ${away} ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
+      alert(`${home} vs${away} ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
     }
 
     function getVisibleMatches() {
@@ -416,16 +420,17 @@
     }
 
     function saveVoicePrefs() {
+      if (!isOwnerUnlocked) return;
       try {
         const select = document.getElementById("voiceSelect");
         const val = select.value;
-        const chosenVoice = (val && val !== "azif_preset") ? availableVoices[Number(val)] : null;
+        const chosenVoice = (val && val !== "default") ? availableVoices[Number(val)] : null;
         const prefs = {
-          selectedVal: val || "azif_preset",
+          selectedVal: val || "default",
           voiceName: chosenVoice ? chosenVoice.name : "",
           voiceLang: chosenVoice ? chosenVoice.lang : "",
-          rate: document.getElementById("rateSelect").value || "1.05",
-          pitch: document.getElementById("pitchSelect").value || "1.02"
+          rate: document.getElementById("rateSelect").value || "1.0",
+          pitch: document.getElementById("pitchSelect").value || "1.0"
         };
         localStorage.setItem(VOICE_PREF_KEY, JSON.stringify(prefs));
       } catch (e) {}
@@ -435,276 +440,24 @@
       if (!("speechSynthesis" in window)) return;
       availableVoices = window.speechSynthesis.getVoices() || [];
       const select = document.getElementById("voiceSelect");
+      if (!select) return;
       const prefs = getVoicePrefs();
-      const previousValue = select.value;
       select.innerHTML = "";
 
-      const azifOpt = document.createElement("option");
-      azifOpt.value = "azif_preset";
-      azifOpt.textContent = "🎥 YouTuber Azif Style (Energetic Malayalam Creator)";
-      select.appendChild(azifOpt);
+      const defaultOpt = document.createElement("option");
+      defaultOpt.value = "default";
+      defaultOpt.textContent = "🌐 ഡിഫോൾട്ട് മലയാളം / സിസ്റ്റം വോയ്സ്";
+      select.appendChild(defaultOpt);
 
       availableVoices.forEach((voice, index) => {
         const isMl = voice.lang && voice.lang.toLowerCase().startsWith("ml");
         const opt = document.createElement("option");
         opt.value = String(index);
-        opt.textContent = `${isMl ? "⭐ മലയാളം: " : ""}${voice.name} (${voice.lang})`;
-        select.appendChild(opt);
-      });
-
-      if (prefs.rate) document.getElementById("rateSelect").value = prefs.rate;
-      if (prefs.pitch) document.getElementById("pitchSelect").value = prefs.pitch;
-
-      if (prefs.selectedVal === "azif_preset" || !prefs.selectedVal) {
-        select.value = "azif_preset";
-      } else if (prefs.voiceName) {
-        const savedIdx = availableVoices.findIndex(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang);
-        if (savedIdx >= 0) {
-          select.value = String(savedIdx);
-          return;
-        }
-      } else if (previousValue) {
-        select.value = previousValue;
-      }
-    }
-
-    function toAzifCreatorStyle(text) {
-      const clean = (text || "").trim();
-      return `ഹലോ മച്ചാനേ, വെൽക്കം ബാക്ക്! സംഭവം എന്താണെന്ന് വെച്ചാൽ... ${clean} പൊളിയല്ലേ?`;
-    }
-
-    function speakAzifMalayalam(malayalamText) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(toAzifCreatorStyle(malayalamText));
-      const select = document.getElementById("voiceSelect");
-      const val = select.value;
-
-      if (val && val !== "azif_preset" && availableVoices[Number(val)]) {
-        const chosenVoice = availableVoices[Number(val)];
-        utter.voice = chosenVoice;
-        utter.lang = chosenVoice.lang || "ml-IN";
-      } else {
-        const mlVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("ml"));
-        if (mlVoice) utter.voice = mlVoice;
-        utter.lang = "ml-IN";
-      }
-
-      utter.rate = Number(document.getElementById("rateSelect").value || 1.05);
-      utter.pitch = Number(document.getElementById("pitchSelect").value || 1.02);
-      window.speechSynthesis.speak(utter);
-    }
-
-    function onVoiceChanged() {
-      if (document.getElementById("voiceSelect").value === "azif_preset") {
-        document.getElementById("rateSelect").value = "1.05";
-        document.getElementById("pitchSelect").value = "1.02";
-      }
-      saveVoicePrefs();
-      previewAzifVoice();
-    }
-
-    function previewAzifVoice() {
-      speakAzifMalayalam("ഇതാണ് നമ്മുടെ YouTuber Azif ശൈലിയിലുള്ള മലയാളം വോയ്സ്! സൂപ്പർ അല്ലേ?");
-    }
-
-    if ("speechSynthesis" in window) {
-      populateVoiceList();
-      window.speechSynthesis.onvoiceschanged = populateVoiceList;
-    }
-
-    function renderMatches() {
-      const listEl = document.getElementById("matchList");
-      listEl.innerHTML = "";
-      const visible = getVisibleMatches();
-
-      visible.forEach((m, idx) => {
-        const label = `${m.home} vs ${m.away} (${m.league})`;
+        opt.textContent = `${isMl ? "⭐ മലയാളം: " : ""}${voice.name} (${voice.lang})`; select.appendChild(opt); });  if (prefs.rate) document.getElementById("rateSelect").value = prefs.rate; if (prefs.pitch) document.getElementById("pitchSelect").value = prefs.pitch;  if (prefs.voiceName) { const savedIdx = availableVoices.findIndex(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang); if (savedIdx >= 0) { select.value = String(savedIdx); return; } } select.value = prefs.selectedVal \vert{}\vert{} "default"; }  function speakMalayalam(malayalamText) { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utter = new SpeechSynthesisUtterance((malayalamText \vert{}\vert{} "").trim()); const prefs = getVoicePrefs();  const useCustom = isOwnerUnlocked && document.getElementById("voiceSelect"); const val = useCustom ? document.getElementById("voiceSelect").value : (prefs.selectedVal \vert{}\vert{} "default");  if (val && val !== "default" && availableVoices[Number(val)]) { const chosenVoice = availableVoices[Number(val)]; utter.voice = chosenVoice; utter.lang = chosenVoice.lang \vert{}\vert{} "ml-IN"; } else if (prefs.voiceName && availableVoices.length > 0) { const savedVoice = availableVoices.find(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang); if (savedVoice) { utter.voice = savedVoice; utter.lang = savedVoice.lang \vert{}\vert{} "ml-IN"; } } else { const mlVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("ml")); if (mlVoice) utter.voice = mlVoice; utter.lang = "ml-IN"; }  const rateVal = useCustom ? document.getElementById("rateSelect").value : prefs.rate; const pitchVal = useCustom ? document.getElementById("pitchSelect").value : prefs.pitch; utter.rate = Number(rateVal \vert{}\vert{} 1.0); utter.pitch = Number(pitchVal \vert{}\vert{} 1.0); window.speechSynthesis.speak(utter); }  function onVoiceChanged() { if (!isOwnerUnlocked) return; saveVoicePrefs(); previewCustomVoice(); }  function previewCustomVoice() { if (!isOwnerUnlocked) return; speakMalayalam("നമസ്കാരം! നിങ്ങൾ തിരഞ്ഞെടുത്ത വോയ്സ് ക്രമീകരണം ഇതാണ്."); }  if ("speechSynthesis" in window) { populateVoiceList(); window.speechSynthesis.onvoiceschanged = populateVoiceList; }  function renderMatches() { const listEl = document.getElementById("matchList"); listEl.innerHTML = ""; const visible = getVisibleMatches();  visible.forEach((m, idx) => { const label = `${m.home} vs ${m.away} (${m.league})`;
         const badge = m.isPrivate ? "🔒 എന്റേത് • " : "";
         const div = document.createElement("div");
         div.className = "match-item";
         div.innerHTML = `
           <span class="league-tag">${badge}${m.league}</span>
-          <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
-          <div class="match-meta">${m.dateTime} • Form: ${m.formA} vs ${m.formB}</div>
-        `;
-        div.onclick = () => {
-          document.querySelectorAll(".match-item").forEach(el => el.classList.remove("selected"));
-          div.classList.add("selected");
-          selectedMatchObj = m;
-          document.getElementById("selectedMatchInput").value = label;
-          predictMatch();
-        };
-        listEl.appendChild(div);
-      });
-    }
-
-    function computeLocalMalayalamPrediction(queryText, matchObj) {
-      let sA = matchObj ? matchObj.strengthA : 75;
-      let sB = matchObj ? matchObj.strengthB : 72;
-
-      if (!matchObj) {
-        let hash = 0;
-        for (let i = 0; i < queryText.length; i++) {
-          hash = (hash * 31 + queryText.charCodeAt(i)) % 1000;
-        }
-        sA = 65 + (hash % 22);
-        sB = 65 + ((hash * 7) % 22);
-      }
-
-      const diff = sA - sB;
-      let winA = Math.round(45 + diff * 1.4);
-      let draw = Math.round(26 - Math.abs(diff) * 0.35);
-      winA = Math.max(18, Math.min(72, winA));
-      draw = Math.max(14, Math.min(32, draw));
-      const winB = Math.max(10, 100 - winA - draw);
-
-      const nameA = matchObj ? matchObj.home : (queryText.split("vs")[0]?.trim() || "ആദ്യ ടീം");
-      const nameB = matchObj ? matchObj.away : (queryText.split("vs")[1]?.trim() || "രണ്ടാമത്തെ ടീം");
-      const league = matchObj ? matchObj.league : "ഫുട്ബോൾ";
-      const formA = matchObj ? matchObj.formA : "WWDLW";
-      const formB = matchObj ? matchObj.formB : "WDLWW";
-
-      const favText = winA >= winB
-        ? `${nameA}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winA} ശതമാനം)`
-        : `${nameB}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winB} ശതമാനം)`;
-
-      const displayText =
-`🎥 Azif Style പ്രെഡിക്ഷൻ • ${league}
-⚽ മത്സരം: ${nameA} vs ${nameB}
-
-📈 കഴിഞ്ഞ 5 കളികളുടെ ഫോം:
-• ${nameA}: ${formA}
-• ${nameB}: ${formB}
-
-📊 വിജയ / സമനില സാധ്യത:
-• ${nameA} ജയിക്കാൻ: ${winA}%
-• സമനില (Draw): ${draw}%
-• ${nameB} ജയിക്കാൻ: ${winB}%
-
-✅ മച്ചാൻ വിലയിരുത്തൽ: ${favText}`;
-
-      const voiceMalayalam = `${nameA} വേഴ്സസ് ${nameB} കളിയിൽ ${nameA} ജയിക്കാൻ ${winA} ശതമാനവും, സമനിലയ്ക്ക് ${draw} ശതമാനവും, ${nameB} ജയിക്കാൻ ${winB} ശതമാനവും സാധ്യതയാണ് കാണുന്നത്. ${favText}.`;
-
-      return { displayText, voiceMalayalam };
-    }
-
-    async function askGeminiInMalayalam(apiKey, userPrompt) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const prompt = `നീ ഒരു എനർജിറ്റിക് മലയാളം YouTuber (Azif style) ഫുട്ബോൾ അവതാരകനാണ്. സൗഹൃദപരവും രസകരവുമായ മലയാളത്തിൽ എപ്പോഴും മറുപടി നൽകുക. ചോദ്യം: ${userPrompt}`;
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
-      });
-
-      if (!res.ok) throw new Error("API error " + res.status);
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error("Empty response");
-      return text.trim();
-    }
-
-    async function predictMatch() {
-      const inputVal = document.getElementById("selectedMatchInput").value.trim();
-      if (!inputVal && !selectedMatchObj) {
-        alert("ആദ്യം ഒരു മത്സരം തിരഞ്ഞെടുക്കുക!");
-        return;
-      }
-
-      const box = document.getElementById("predictionBox");
-      box.style.display = "block";
-
-      const apiKey = getActiveOwnerApiKey();
-      if (isOwnerUnlocked && apiKey) {
-        box.textContent = "⏳ YouTuber Azif ശൈലിയിൽ വിശകലനം ചെയ്യുന്നു...";
-        try {
-          const aiReply = await askGeminiInMalayalam(apiKey, `${inputVal} എന്ന ഫുട്ബോൾ മത്സരത്തിന്റെ ഫോം, സ്റ്റാറ്റ്സ്, Win/Draw/Loss സാധ്യത എന്നിവ മലയാളത്തിൽ പറയുക.`);
-          box.textContent = aiReply;
-          speakAzifMalayalam(aiReply);
-          return;
-        } catch (err) {}
-      }
-
-      const all = getVisibleMatches();
-      const matched = selectedMatchObj || all.find(m =>
-        inputVal.toLowerCase().includes(m.home.toLowerCase()) ||
-        inputVal.toLowerCase().includes(m.away.toLowerCase())
-      ) || null;
-
-      const { displayText, voiceMalayalam } = computeLocalMalayalamPrediction(inputVal, matched);
-      box.textContent = displayText;
-      speakAzifMalayalam(voiceMalayalam);
-    }
-
-    function appendLog(sender, text, cls) {
-      const log = document.getElementById("chatLog");
-      const div = document.createElement("div");
-      div.className = cls;
-      div.innerHTML = `<b>${sender}:</b> ${text}`;
-      log.appendChild(div);
-      log.scrollTop = log.scrollHeight;
-    }
-
-    function startVoiceCall() {
-      const statusEl = document.getElementById("voiceStatus");
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (!SpeechRecognition) {
-        alert("നിങ്ങളുടെ ബ്രൗസറിൽ വോയ്സ് പിന്തുണയില്ല. Google Chrome ഉപയോഗിക്കുക.");
-        return;
-      }
-
-      const recognition = new SpeechRecognition();
-      recognition.lang = "ml-IN";
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      statusEl.textContent = "🎥 കേൾക്കുന്നു... നിങ്ങൾക്ക് ചോദിക്കാനുള്ളത് പറയൂ";
-
-      recognition.onresult = async (event) => {
-        const spokenText = event.results[0][0].transcript;
-        appendLog("നിങ്ങൾ", spokenText, "msg-user");
-
-        const apiKey = getActiveOwnerApiKey();
-        if (isOwnerUnlocked && apiKey) {
-          statusEl.textContent = "⏳ YouTuber Azif ശൈലിയിൽ മറുപടി തയ്യാറാക്കുന്നു...";
-          try {
-            const aiReply = await askGeminiInMalayalam(apiKey, spokenText);
-            appendLog("🎥 Azif Style AI", aiReply, "msg-ai");
-            speakAzifMalayalam(aiReply);
-            statusEl.textContent = "മലയാളത്തിൽ മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
-            return;
-          } catch (e) {}
-        }
-
-        const all = getVisibleMatches();
-        const matched = all.find(m =>
-          spokenText.toLowerCase().includes(m.home.toLowerCase()) ||
-          spokenText.toLowerCase().includes(m.away.toLowerCase()) ||
-          spokenText.toLowerCase().includes(m.league.toLowerCase())
-        ) || null;
-
-        const { voiceMalayalam } = computeLocalMalayalamPrediction(spokenText, matched);
-        const replyMalayalam = `നിങ്ങൾ ചോദിച്ചതിന്റെ മറുപടി ഇതാ: ${voiceMalayalam}`;
-        appendLog("🎥 Azif Style AI", replyMalayalam, "msg-ai");
-        speakAzifMalayalam(replyMalayalam);
-        statusEl.textContent = "മലയാളത്തിൽ മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
-      };
-
-      recognition.onerror = () => {
-        const errMalayalam = "ശബ്ദം വ്യക്തമായി കേൾക്കാൻ കഴിഞ്ഞില്ല. ഒന്നുകൂടി വ്യക്തമായി പറയുക.";
-        statusEl.textContent = errMalayalam;
-        speakAzifMalayalam(errMalayalam);
-      };
-
-      recognition.start();
-    }
-
-    renderMatches();
-  </script>
-</body>
-</html>
+          <div class="match-teams">${idx + 1}. ${m.home} vs${m.away}</div>
+          <div class
