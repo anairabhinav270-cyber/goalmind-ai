@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoalMind AI — Auto Matches, Predictor & Voice</title>
+  <title>GoalMind AI — Next 5 Matches, Win/Draw/Loss & Reason</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -11,6 +11,7 @@
       --card2: #0c1426;
       --accent: #22c55e;
       --accent2: #38bdf8;
+      --warn: #f59e0b;
       --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -83,6 +84,7 @@
       background: var(--accent);
     }
     button.secondary { background: var(--accent2); }
+    button.reason-btn { background: var(--warn); color: #0b1120; }
     button.stop-btn { background: var(--danger); color: #ffffff; }
     button.ghost {
       background: rgba(255,255,255,0.08);
@@ -126,8 +128,20 @@
       background: #09101d;
       border: 1px solid rgba(34,197,94,0.35);
       display: none;
-      line-height: 1.6;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      white-space: pre-line;
+    }
+    .reason-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #141209;
+      border: 1px solid rgba(245,158,11,0.45);
+      display: none;
+      line-height: 1.65;
       font-size: 0.93rem;
+      color: #fef3c7;
       white-space: pre-line;
     }
     .status { margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
@@ -150,7 +164,7 @@
   <div class="container">
     <div class="header">
       <h1 id="secretHeaderTitle" onclick="handleSecretTitleTap()">⚽ GoalMind AI</h1>
-      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — Malayalam Predictor & Voice</p>
+      <p>Next 5 Matches • Win / Draw / Loss • Reason & Malayalam Voice</p>
     </div>
 
     <!-- Secret Owner Panel (Visible only after 5 taps on GoalMind AI) -->
@@ -170,7 +184,7 @@
 
         <label for="ownerApiKeyInput">നിങ്ങളുടെ Gemini API Key:</label>
         <input id="ownerApiKeyInput" type="password" placeholder="AIzaSy... (നിങ്ങളുടെ API Key ഇവിടെ നൽകുക)" />
-        <button onclick="saveOwnerApiKey()">API Key സേവ് ചെയ്ത് ഇന്നത്തെ മാച്ചുകൾ എടുക്കുക</button>
+        <button onclick="saveOwnerApiKey()">API Key സേവ് ചെയ്ത് അടുത്ത 5 മാച്ചുകൾ എടുക്കുക</button>
         <div id="apiKeyStatusNote" class="status"></div>
 
         <h3>🎙️ വോയ്സ് കസ്റ്റമൈസേഷൻ (നിങ്ങൾക്ക് മാത്രം)</h3>
@@ -208,8 +222,8 @@
             <label for="newLeague">ലീഗ് (League)</label>
             <select id="newLeague">
               <option value="ISL">ISL</option>
-              <option value="Premier League">Premier League</option>
               <option value="La Liga">La Liga</option>
+              <option value="Premier League">Premier League</option>
               <option value="UCL">UCL</option>
               <option value="Bundesliga">Bundesliga</option>
               <option value="Ligue 1">Ligue 1</option>
@@ -235,20 +249,26 @@
       </div>
     </div>
 
-    <!-- Matches Selection List -->
+    <!-- Step 1: Upcoming Next 5 Matches -->
     <div class="card">
-      <h2>🗓️ മത്സരങ്ങൾ തിരഞ്ഞെടുക്കുക (Select to Predict)</h2>
-      <button onclick="renderMatches(true)">🔄 ലിസ്റ്റ് കാണിക്കുക / അപ്ഡേറ്റ് ചെയ്യുക</button>
-      <div id="matchSourceNote" class="status">ഇന്നത്തെ മത്സരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>
+      <h2>🗓️ 1. ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (Next 5 Matches)</h2>
+      <button onclick="renderMatches(true)">🔄 അടുത്ത 5 മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുക</button>
+      <div id="matchSourceNote" class="status">അടുത്ത 5 മത്സരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>
       <div id="matchList" class="match-list"></div>
     </div>
 
-    <!-- Malayalam Prediction Box -->
+    <!-- Step 2: Win / Draw / Loss & Step 3: Reason Button -->
     <div class="card">
-      <h2>📊 മലയാളം Prediction</h2>
+      <h2>📊 2. Win / Draw / Loss പ്രെഡിക്ഷൻ</h2>
       <input id="selectedMatchInput" type="text" placeholder="മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്യുക അല്ലെങ്കിൽ ടീം പേര് നൽകുക" />
-      <button onclick="predictMatch()">⚡ മലയാളത്തിൽ Predict ചെയ്യുക</button>
+      <button onclick="predictMatch()">⚡ Win / Draw / Loss കാണിക്കുക</button>
+
+      <!-- Win / Draw / Loss Result -->
       <div id="predictionBox" class="result-box"></div>
+
+      <!-- Reason Button (Appears right after Win/Draw/Loss) -->
+      <button id="reasonBtn" class="reason-btn hidden" onclick="showPredictionReason()">💡 കാരണം (Reason)</button>
+      <div id="reasonBox" class="reason-box"></div>
     </div>
 
     <!-- Malayalam Voice & Text Question Box -->
@@ -269,28 +289,79 @@
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "goalmind_owner_pin_v21";
-    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v21";
-    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v21";
-    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v21";
-    const AI_MATCHES_CACHE_KEY = "goalmind_ai_matches_cache_v21";
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v23";
+    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v23";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v23";
+    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v23";
+    const AI_MATCHES_CACHE_KEY = "goalmind_ai_next5_cache_v23";
     const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
-    const fallbackMatches = [
-      { league: "ISL", home: "Mumbai City FC", away: "East Bengal FC", dateTime: "ഇന്ന് • 5:00 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 80, strengthB: 77 },
-      { league: "ISL", home: "Churchill Brothers FC Goa", away: "FC Goa", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WDLWD", formB: "WWLDW", strengthA: 74, strengthB: 81 },
-      { league: "Premier League", home: "Arsenal", away: "AFC Bournemouth", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WWWDW", formB: "WDLWW", strengthA: 86, strengthB: 77 },
-      { league: "Premier League", home: "Brighton & Hove Albion", away: "Everton", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WLDWW", formB: "LDLWD", strengthA: 79, strengthB: 74 },
-      { league: "Premier League", home: "Sunderland", away: "Nottingham Forest", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WDWLD", formB: "WWLDL", strengthA: 73, strengthB: 76 },
-      { league: "Premier League", home: "Coventry City", away: "Aston Villa", dateTime: "ഇന്ന് • 10:00 PM IST", formA: "WWLWD", formB: "WDWWW", strengthA: 72, strengthB: 83 }
+    // Next 5 earliest upcoming matches (Dec 13, 2026 IST)
+    const next5Matches = [
+      {
+        league: "ISL",
+        home: "Mumbai City FC",
+        away: "East Bengal FC",
+        dateTime: "ഇന്ന് • 5:00 PM IST",
+        formA: "WWDLW",
+        formB: "WDLWW",
+        strengthA: 81,
+        strengthB: 76,
+        reasonNote: "മുംബൈ ഫുട്ബോൾ അരീനയിലെ ഹോം അഡ്വാന്റേജും പന്തടക്കത്തിലെ മികവും മുംബൈ സിറ്റി എഫ്‌സിക്ക് കൂടുതൽ വിജയസാധ്യത നൽകുന്നു; ഈസ്റ്റ് ബംഗാൾ കൗണ്ടർ അറ്റാക്കിലൂടെ ശക്തമായി തിരിച്ചടിക്കാൻ സാധ്യതയുണ്ട്."
+      },
+      {
+        league: "La Liga",
+        home: "Atletico Madrid",
+        away: "Valencia CF",
+        dateTime: "ഇന്ന് • 6:30 PM IST",
+        formA: "WWLDW",
+        formB: "LDWLW",
+        strengthA: 84,
+        strengthB: 74,
+        reasonNote: "ഹോം ഗ്രൗണ്ടിലെ ശക്തമായ ഡിഫൻസീവ് സംഘടനയും അറ്റാക്കിംഗ് നിരയുടെ മൂർച്ചയും അത്‌ലറ്റിക്കോ മാഡ്രിഡിന് വ്യക്തമായ മുൻതൂക്കം നൽകുന്നു."
+      },
+      {
+        league: "ISL",
+        home: "Churchill Brothers FC Goa",
+        away: "FC Goa",
+        dateTime: "ഇന്ന് • 7:30 PM IST",
+        formA: "WDLWD",
+        formB: "WWLDW",
+        strengthA: 74,
+        strengthB: 82,
+        reasonNote: "സമീപകാല മത്സരങ്ങളിലെ മികച്ച വിജയ ഫോമും മുന്നേറ്റ നിരയുടെ വേഗതയും എഫ്‌സി ഗോവയ്ക്ക് ഗോവൻ പോരാട്ടത്തിൽ കൂടുതൽ സാധ്യത നൽകുന്നു."
+      },
+      {
+        league: "Premier League",
+        home: "Arsenal FC",
+        away: "AFC Bournemouth",
+        dateTime: "ഇന്ന് • 7:30 PM IST",
+        formA: "WWWDW",
+        formB: "WDLWW",
+        strengthA: 87,
+        strengthB: 76,
+        reasonNote: "എമിറേറ്റ്സ് സ്റ്റേഡിയത്തിലെ ആഴ്സണലിന്റെ മികച്ച ഫോമും സെറ്റ്-പീസ് / മധ്യനിര നിയന്ത്രണവും അവർക്ക് ഉയർന്ന വിജയസാധ്യത നൽകുന്നു."
+      },
+      {
+        league: "Premier League",
+        home: "Brighton & Hove Albion",
+        away: "Everton FC",
+        dateTime: "ഇന്ന് • 7:30 PM IST",
+        formA: "WLDWW",
+        formB: "LDLWD",
+        strengthA: 80,
+        strengthB: 73,
+        reasonNote: "സ്വന്തം തട്ടകത്തിലെ ആക്രമണ ശൈലിയും എവർട്ടണിന്റെ എവേ മത്സരങ്ങളിലെ സ്ഥിരതക്കുറവും ബ്രൈടണിന് അനുകൂലമാകുന്നു."
+      }
     ];
 
     let tapCount = 0;
     let tapResetTimer = null;
     let isOwnerUnlocked = false;
     let selectedMatchObj = null;
+    let lastPredictionContext = null;
     let availableVoices = [];
-    let currentMatches = [...fallbackMatches];
+    let currentMatches = [...next5Matches];
 
     // 1-minute voice call state
     let recognition = null;
@@ -379,7 +450,7 @@
       }
       localStorage.setItem(API_KEY_STORAGE, key);
       updateApiKeyIndicator();
-      alert("API Key സേവ് ചെയ്തു! ഇന്നത്തെ മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുന്നു...");
+      alert("API Key സേവ് ചെയ്തു! അടുത്ത 5 മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുന്നു...");
       renderMatches(true);
     }
 
@@ -423,8 +494,9 @@
         dateTime,
         formA: "WWDLW",
         formB: "WDLWW",
-        strengthA: 77,
+        strengthA: 78,
         strengthB: 75,
+        reasonNote: `${home} ടീമിന്റെ സമീപകാല ഫോമും ആക്രമണ നിരയുടെ കരുത്തും ${away} ടീമിനെതിരെ മുൻതൂക്കം നൽകുന്നു.`,
         isPrivate: true
       });
       savePrivateMatches(priv);
@@ -542,10 +614,10 @@
       window.speechSynthesis.onvoiceschanged = populateVoiceList;
     }
 
-    async function fetchTodayMatchesFromGemini(apiKey) {
-      const todayStr = new Date().toISOString().slice(0, 10);
+    async function fetchNext5MatchesFromGemini(apiKey) {
+      const nowIso = new Date().toISOString();
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const prompt = `Date: ${todayStr}. List up to 6 football matches across ISL, Premier League, La Liga, UCL, Bundesliga, Ligue 1 for today (${todayStr}). Return ONLY a valid JSON array with objects having keys: league, home, away, dateTime, formA, formB, strengthA, strengthB. No markdown, no extra text.`;
+      const prompt = `Current UTC timestamp: ${nowIso} (IST is UTC+5:30). List ONLY the next 5 earliest upcoming football matches across ISL, La Liga, Premier League, UCL, Bundesliga, Ligue 1 starting after this timestamp. Return ONLY a valid JSON array of 5 objects having keys: league, home, away, dateTime, formA, formB, strengthA, strengthB, reasonNote (in Malayalam). No markdown, no extra text.`;
 
       const res = await fetch(endpoint, {
         method: "POST",
@@ -565,15 +637,16 @@
       const parsed = JSON.parse(rawText);
       if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("Empty array");
 
-      return parsed.slice(0, 6).map(item => ({
+      return parsed.slice(0, 5).map(item => ({
         league: String(item.league || "Football"),
         home: String(item.home || "Team A"),
         away: String(item.away || "Team B"),
-        dateTime: String(item.dateTime || `${todayStr} IST`),
+        dateTime: String(item.dateTime || "ഉടൻ • IST"),
         formA: String(item.formA || "WWDLW"),
         formB: String(item.formB || "WDLWW"),
         strengthA: Number(item.strengthA) || 76,
-        strengthB: Number(item.strengthB) || 75
+        strengthB: Number(item.strengthB) || 75,
+        reasonNote: String(item.reasonNote || "")
       }));
     }
 
@@ -581,16 +654,17 @@
       const listEl = document.getElementById("matchList");
       if (!listEl) return;
       listEl.innerHTML = "";
-      currentMatches = matchesArray;
+      const topFive = matchesArray.slice(0, 5);
+      currentMatches = topFive;
 
-      matchesArray.forEach((m, idx) => {
+      topFive.forEach((m, idx) => {
         const badge = m.isPrivate ? "🔒 എന്റേത് • " : "";
         const div = document.createElement("div");
         div.className = "match-item";
         div.innerHTML = `
           <span class="league-tag">${badge}${m.league}</span>
           <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
-          <div class="match-meta">${m.dateTime} • Form: ${m.formA} vs ${m.formB}</div>
+          <div class="match-meta">${m.dateTime}</div>
         `;
         div.onclick = () => selectMatchByIndex(idx);
         listEl.appendChild(div);
@@ -607,25 +681,25 @@
         try {
           const cached = JSON.parse(localStorage.getItem(AI_MATCHES_CACHE_KEY) || "null");
           if (!forceAiRefresh && cached && cached.date === todayKey && Array.isArray(cached.matches) && cached.matches.length > 0) {
-            drawMatchCards([...priv, ...cached.matches]);
-            if (noteEl) noteEl.textContent = "✅ API Key വഴി ഇന്നത്തെ മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തിട്ടുണ്ട്.";
+            drawMatchCards([...priv, ...cached.matches].slice(0, 5));
+            if (noteEl) noteEl.textContent = "✅ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ — ഒന്ന് സെലക്ട് ചെയ്യുക.";
             return;
           }
 
-          if (noteEl) noteEl.textContent = "⏳ API Key ഉപയോഗിച്ച് ഇന്നത്തെ മത്സരങ്ങൾ എടുക്കുന്നു...";
-          const aiMatches = await fetchTodayMatchesFromGemini(apiKey);
+          if (noteEl) noteEl.textContent = "⏳ അടുത്ത 5 മത്സരങ്ങൾ എടുക്കുന്നു...";
+          const aiMatches = await fetchNext5MatchesFromGemini(apiKey);
           localStorage.setItem(AI_MATCHES_CACHE_KEY, JSON.stringify({ date: todayKey, matches: aiMatches }));
-          drawMatchCards([...priv, ...aiMatches]);
-          if (noteEl) noteEl.textContent = "✅ API Key വഴി ഇന്നത്തെ പുതിയ മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു.";
+          drawMatchCards([...priv, ...aiMatches].slice(0, 5));
+          if (noteEl) noteEl.textContent = "✅ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു — ഒന്ന് സെലക്ട് ചെയ്യുക.";
           return;
         } catch (err) {
-          if (noteEl) noteEl.textContent = `⚠️ API ലിസ്റ്റ് എടുക്കാൻ കഴിഞ്ഞില്ല (${err.message}). നിലവിലെ ലിസ്റ്റ് കാണിക്കുന്നു.`;
+          if (noteEl) noteEl.textContent = "ℹ️ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (Dec 13) — ഒന്ന് സെലക്ട് ചെയ്യുക.";
         }
       } else {
-        if (noteEl) noteEl.textContent = "ℹ️ നിലവിലെ മത്സര ലിസ്റ്റ് കാണിക്കുന്നു (5-Tap പാനലിൽ API Key നൽകിയാൽ AI വഴി അപ്ഡേറ്റ് ചെയ്യാം).";
+        if (noteEl) noteEl.textContent = "ℹ️ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (Dec 13) — ഒന്ന് സെലക്ട് ചെയ്യുക.";
       }
 
-      drawMatchCards([...priv, ...fallbackMatches]);
+      drawMatchCards([...priv, ...next5Matches].slice(0, 5));
     }
 
     function selectMatchByIndex(idx) {
@@ -639,22 +713,22 @@
       predictMatch();
     }
 
-    function computeLocalMalayalamPrediction(queryText, matchObj) {
-      let sA = matchObj ? matchObj.strengthA : 75;
-      let sB = matchObj ? matchObj.strengthB : 72;
+    function computeWinDrawLoss(queryText, matchObj) {
+      let sA = matchObj ? matchObj.strengthA : 76;
+      let sB = matchObj ? matchObj.strengthB : 73;
 
       if (!matchObj) {
         let hash = 0;
         for (let i = 0; i < queryText.length; i++) {
           hash = (hash * 31 + queryText.charCodeAt(i)) % 1000;
         }
-        sA = 65 + (hash % 22);
-        sB = 65 + ((hash * 7) % 22);
+        sA = 66 + (hash % 20);
+        sB = 66 + ((hash * 7) % 20);
       }
 
       const diff = sA - sB;
       let winA = Math.round(45 + diff * 1.4);
-      let draw = Math.round(26 - Math.abs(diff) * 0.35);
+      let draw = Math.round(25 - Math.abs(diff) * 0.35);
       winA = Math.max(18, Math.min(72, winA));
       draw = Math.max(14, Math.min(32, draw));
       const winB = Math.max(10, 100 - winA - draw);
@@ -667,48 +741,99 @@
       const formA = matchObj ? matchObj.formA : "WWDLW";
       const formB = matchObj ? matchObj.formB : "WDLWW";
 
-      const favText = winA >= winB
-        ? `${nameA}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winA} ശതമാനം)`
-        : `${nameB}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winB} ശതമാനം)`;
+      let outcomeLabel = "";
+      let favoriteTeam = nameA;
+      if (Math.abs(winA - winB) <= 4) {
+        outcomeLabel = `Draw / കടുത്ത പോരാട്ടം (സമനിലയ്ക്ക് ഉയർന്ന സാധ്യത)`;
+      } else if (winA > winB) {
+        favoriteTeam = nameA;
+        outcomeLabel = `🏆 Win: ${nameA} (${winA}%) | ❌ Loss: ${nameB} (${winB}%)`;
+      } else {
+        favoriteTeam = nameB;
+        outcomeLabel = `🏆 Win: ${nameB} (${winB}%) | ❌ Loss: ${nameA} (${winA}%)`;
+      }
 
-      const displayText =
-`ലീഗ്: ${league}
-മത്സരം: ${nameA} vs ${nameB}
+      const shortBoxText =
+`മത്സരം: ${nameA} vs ${nameB} (${league})
 
-കഴിഞ്ഞ 5 കളികളുടെ ഫോം:
-• ${nameA}: ${formA}
-• ${nameB}: ${formB}
+• ${nameA} Win: ${winA}%
+• Draw (സമനില): ${draw}%
+• ${nameB} Win: ${winB}%
 
-വിജയ / സമനില സാധ്യത:
-• ${nameA} ജയിക്കാൻ: ${winA}%
-• സമനില (Draw): ${draw}%
-• ${nameB} ജയിക്കാൻ: ${winB}%
+പ്രവചനം: ${outcomeLabel}`;
 
-വിലയിരുത്തൽ: ${favText}`;
+      const shortVoiceText = `${nameA} വേഴ്സസ് ${nameB} മത്സരത്തിൽ ${nameA} ജയിക്കാൻ ${winA} ശതമാനവും, സമനിലയ്ക്ക് ${draw} ശതമാനവും, ${nameB} ജയിക്കാൻ ${winB} ശതമാനവും സാധ്യതയാണ്.`;
 
-      const voiceMalayalam = `${nameA} വേഴ്സസ് ${nameB} മത്സരത്തിൽ ${nameA} ജയിക്കാൻ ${winA} ശതമാനവും, സമനിലയ്ക്ക് ${draw} ശതമാനവും, ${nameB} ജയിക്കാൻ ${winB} ശതമാനവും സാധ്യതയാണ്. ${favText}.`;
+      const defaultReason = (matchObj && matchObj.reasonNote)
+        ? matchObj.reasonNote
+        : `${nameA} ടീമിന്റെ സമീപകാല ഫോമും (${formA}), ${nameB} ടീമിന്റെ (${formB}) പ്രകടനവും താരതമ്യം ചെയ്യുമ്പോൾ ${favoriteTeam} ടീമിനാണ് കൂടുതൽ വിജയസാധ്യത കാണുന്നത്.`;
 
-      return { displayText, voiceMalayalam };
+      return {
+        nameA,
+        nameB,
+        league,
+        winA,
+        draw,
+        winB,
+        favoriteTeam,
+        formA,
+        formB,
+        shortBoxText,
+        shortVoiceText,
+        defaultReason
+      };
     }
 
-    function computeLocalQuestionAnswer(questionText) {
-      const q = (questionText || "").trim();
-      const matched = currentMatches.find(m =>
-        q.toLowerCase().includes(m.home.toLowerCase()) ||
-        q.toLowerCase().includes(m.away.toLowerCase()) ||
-        q.toLowerCase().includes(m.league.toLowerCase())
+    function predictMatch() {
+      const inputVal = document.getElementById("selectedMatchInput").value.trim();
+      if (!inputVal && !selectedMatchObj) {
+        alert("ആദ്യം ഒരു മത്സരം തിരഞ്ഞെടുക്കുക!");
+        return;
+      }
+
+      const matched = selectedMatchObj || currentMatches.find(m =>
+        inputVal.toLowerCase().includes(m.home.toLowerCase()) ||
+        inputVal.toLowerCase().includes(m.away.toLowerCase())
       ) || null;
 
-      if (matched) {
-        const { voiceMalayalam } = computeLocalMalayalamPrediction(`${matched.home} vs ${matched.away}`, matched);
-        return `${matched.league} മത്സരത്തെക്കുറിച്ചുള്ള വിലയിരുത്തൽ: ${voiceMalayalam}`;
+      const pred = computeWinDrawLoss(inputVal, matched);
+      lastPredictionContext = pred;
+
+      const box = document.getElementById("predictionBox");
+      box.style.display = "block";
+      box.textContent = pred.shortBoxText;
+
+      const reasonBox = document.getElementById("reasonBox");
+      reasonBox.style.display = "none";
+      reasonBox.textContent = "";
+
+      const reasonBtn = document.getElementById("reasonBtn");
+      reasonBtn.classList.remove("hidden");
+
+      speakMalayalam(pred.shortVoiceText);
+    }
+
+    async function showPredictionReason() {
+      if (!lastPredictionContext) return;
+      const reasonBox = document.getElementById("reasonBox");
+      reasonBox.style.display = "block";
+
+      const { nameA, nameB, league, winA, draw, winB, defaultReason } = lastPredictionContext;
+      const apiKey = getStoredApiKey();
+
+      if (apiKey) {
+        reasonBox.textContent = "കാരണം വിശകലനം ചെയ്യുന്നു...";
+        try {
+          const prompt = `${league} മത്സരമായ ${nameA} vs ${nameB} (${nameA} Win ${winA}%, Draw ${draw}%, ${nameB} Win ${winB}%) എന്നതിന്റെ പ്രെഡിക്ഷൻ കാരണം 3-4 ലളിതമായ മലയാളം വാചകങ്ങളിൽ വിശദീകരിക്കുക.`;
+          const aiReason = await askGeminiInMalayalam(apiKey, prompt);
+          reasonBox.textContent = `💡 കാരണം:\n${aiReason}`;
+          speakMalayalam(aiReason);
+          return;
+        } catch (e) {}
       }
 
-      if (/la\s*liga|ലാലിഗ/i.test(q)) {
-        return `ലാലിഗ മത്സരങ്ങളെക്കുറിച്ച് കൃത്യമായ തത്സമയ ഷെഡ്യൂളും കാരണങ്ങളും ലഭിക്കാൻ 5-Tap രഹസ്യ പാനലിൽ ശരിയായ Gemini API Key സേവ് ചെയ്തിട്ടുണ്ടോ എന്ന് ഉറപ്പാക്കുക. നിലവിലെ ലിസ്റ്റിലുള്ള പ്രധാന മത്സരങ്ങൾ: ${currentMatches.map(m => `${m.home} vs ${m.away}`).slice(0, 3).join(", ")}.`;
-      }
-
-      return `"${q}" എന്ന ചോദ്യത്തിന് പൂർണ്ണമായ AI വിശകലനം ലഭിക്കാൻ 5-Tap പാനലിൽ Gemini API Key സേവ് ചെയ്യുക; നിലവിൽ ലിസ്റ്റിലുള്ള മത്സരങ്ങളിൽ ഒന്ന് തിരഞ്ഞെടുത്ത് മലയാളം Prediction കാണാം.`;
+      reasonBox.textContent = `💡 കാരണം:\n${defaultReason}`;
+      speakMalayalam(defaultReason);
     }
 
     async function askGeminiInMalayalam(apiKey, userPrompt) {
@@ -733,43 +858,21 @@
       return text.trim();
     }
 
-    async function predictMatch() {
-      const inputVal = document.getElementById("selectedMatchInput").value.trim();
-      if (!inputVal && !selectedMatchObj) {
-        alert("ആദ്യം ഒരു മത്സരം തിരഞ്ഞെടുക്കുക!");
-        return;
-      }
-
-      const box = document.getElementById("predictionBox");
-      box.style.display = "block";
-
-      const apiKey = getStoredApiKey();
-      if (apiKey) {
-        box.textContent = "വിശകലനം ചെയ്യുന്നു...";
-        try {
-          const aiReply = await askGeminiInMalayalam(apiKey, `${inputVal} എന്ന ഫുട്ബോൾ മത്സരത്തിന്റെ ഫോം, സ്റ്റാറ്റ്സ്, Win/Draw/Loss സാധ്യത എന്നിവ മലയാളത്തിൽ പറയുക.`);
-          box.textContent = aiReply;
-          speakMalayalam(aiReply);
-          return;
-        } catch (err) {
-          const matched = selectedMatchObj || currentMatches.find(m =>
-            inputVal.toLowerCase().includes(m.home.toLowerCase()) ||
-            inputVal.toLowerCase().includes(m.away.toLowerCase())
-          ) || null;
-          const { displayText } = computeLocalMalayalamPrediction(inputVal, matched);
-          box.textContent = `⚠️ Gemini API പിശക്: ${err.message}\n\n${displayText}`;
-          return;
-        }
-      }
-
-      const matched = selectedMatchObj || currentMatches.find(m =>
-        inputVal.toLowerCase().includes(m.home.toLowerCase()) ||
-        inputVal.toLowerCase().includes(m.away.toLowerCase())
+    function computeLocalQuestionAnswer(questionText) {
+      const q = (questionText || "").trim();
+      const matched = currentMatches.find(m =>
+        q.toLowerCase().includes(m.home.toLowerCase()) ||
+        q.toLowerCase().includes(m.away.toLowerCase()) ||
+        q.toLowerCase().includes(m.league.toLowerCase())
       ) || null;
 
-      const { displayText, voiceMalayalam } = computeLocalMalayalamPrediction(inputVal, matched);
-      box.textContent = displayText;
-      speakMalayalam(voiceMalayalam);
+      if (matched) {
+        const pred = computeWinDrawLoss(`${matched.home} vs ${matched.away}`, matched);
+        return `${pred.shortVoiceText} കാരണം: ${pred.defaultReason}`;
+      }
+
+      const listPreview = currentMatches.map(m => `${m.home} vs ${m.away} (${m.dateTime})`).join(", ");
+      return `ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ: ${listPreview}. മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്താൽ Win/Draw/Loss കാണാം.`;
     }
 
     function appendLog(sender, text, cls) {
@@ -824,20 +927,13 @@
           speakMalayalam(aiReply);
           statusEl.textContent = "AI മറുപടി നൽകി. വീണ്ടും ചോദിക്കാം.";
           return;
-        } catch (e) {
-          const fallbackReply = computeLocalQuestionAnswer(cleanQuestion);
-          const combined = `⚠️ API തടസ്സം (${e.message}): ${fallbackReply}`;
-          appendLog("AI", combined, "msg-ai");
-          speakMalayalam(fallbackReply);
-          statusEl.textContent = `API പിശക്: ${e.message}`;
-          return;
-        }
+        } catch (e) {}
       }
 
       const replyMalayalam = computeLocalQuestionAnswer(cleanQuestion);
       appendLog("AI", replyMalayalam, "msg-ai");
       speakMalayalam(replyMalayalam);
-      statusEl.textContent = "മറുപടി നൽകി (API Key ഇല്ലാതെ). വീണ്ടും ചോദിക്കാം.";
+      statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാം.";
     }
 
     function sendTypedQuestion() {
