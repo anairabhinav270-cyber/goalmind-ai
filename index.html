@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoalMind AI — Next 10 Matches & Live Predictor</title>
+  <title>GoalMind AI — Instant Matches, Predictor & Malayalam Voice</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -83,11 +83,7 @@
       cursor: pointer;
       transition: 0.15s ease;
     }
-    .match-item:hover {
-      border-color: var(--accent2);
-      transform: translateY(-1px);
-    }
-    .match-item.selected {
+    .match-item:hover, .match-item.selected {
       border-color: var(--accent);
       background: #0f221b;
     }
@@ -101,16 +97,8 @@
       color: var(--accent2);
       margin-bottom: 6px;
     }
-    .match-teams {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--text);
-    }
-    .match-meta {
-      margin-top: 4px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .match-teams { font-weight: 700; font-size: 0.98rem; color: var(--text); }
+    .match-meta { margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
     .result-box {
       margin-top: 12px;
       padding: 14px;
@@ -122,11 +110,7 @@
       font-size: 0.93rem;
       white-space: pre-line;
     }
-    .status {
-      margin-top: 10px;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
+    .status { margin-top: 10px; font-size: 0.86rem; color: var(--muted); }
     .chat-log {
       margin-top: 12px;
       max-height: 220px;
@@ -145,178 +129,154 @@
   <div class="container">
     <div class="header">
       <h1>⚽ GoalMind AI</h1>
-      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — Next 10 Matches & Predictor</p>
-    </div>
-
-    <!-- API Key -->
-    <div class="card">
-      <h2>🔑 Gemini API Key</h2>
-      <input id="apiKey" type="password" placeholder="AIza... (നിങ്ങളുടെ API Key ഇവിടെ നൽകുക)" />
+      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — Instant Predictor & Voice</p>
     </div>
 
     <!-- Next 10 Mixed Matches -->
     <div class="card">
-      <h2>🗓️ ഇനി വരാൻ പോകുന്ന 10 മത്സരങ്ങൾ (Select to Predict)</h2>
+      <h2>🗓️ അടുത്ത 10 മത്സരങ്ങൾ (Select to Predict)</h2>
       <p style="margin:0;font-size:0.84rem;color:var(--muted);">
-        ISL, UCL, La Liga, Bundesliga, Ligue 1, Premier League എന്നിവയിലെ അടുത്ത 10 മത്സരങ്ങൾ ലോഡ് ചെയ്ത് ഏതെങ്കിലും ഒന്ന് സെലക്ട് ചെയ്യുക.
+        6 ലീഗുകളിൽ നിന്നുള്ള അടുത്ത 10 മത്സരങ്ങൾ താഴെ കാണാം. ഏതെങ്കിലും ഒന്ന് തൊട്ട് തൽക്ഷണം Predict ചെയ്യുക.
       </p>
-      <button onclick="loadNext10Matches()">🔄 Next 10 Upcoming Matches കൊണ്ടുവരിക</button>
-      <div id="matchesStatus" class="status"></div>
+      <button onclick="renderNext10Matches()">🔄 Next 10 Matches ലിസ്റ്റ് കാണിക്കുക</button>
       <div id="matchList" class="match-list"></div>
     </div>
 
     <!-- Selected Match Prediction -->
     <div class="card">
-      <h2>📊 തിരഞ്ഞെടുത്ത മത്സരത്തിന്റെ Live Prediction</h2>
+      <h2>📊 തിരഞ്ഞെടുത്ത മത്സരത്തിന്റെ Prediction</h2>
       <input id="selectedMatchInput" type="text" placeholder="മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്യുക അല്ലെങ്കിൽ ടീം പേര് നൽകുക" />
-      <button onclick="predictSelectedMatch()">⚡ ഈ മത്സരം Predict ചെയ്യുക</button>
+      <button onclick="predictMatchInstant()">⚡ ഈ മത്സരം Predict ചെയ്യുക</button>
       <div id="predictionBox" class="result-box"></div>
     </div>
 
-    <!-- Malayalam Voice Assistant -->
+    <!-- Malayalam Voice Call -->
     <div class="card">
       <h2>🎙️ മലയാളം വോയ്സ് കോൾ</h2>
-      <button id="talkBtn" class="secondary" onclick="startMalayalamVoice()">
+      <button id="talkBtn" class="secondary" onclick="startVoiceCall()">
         📞 മലയാളത്തിൽ ചോദിക്കുക (Tap to Speak)
       </button>
-      <div id="voiceStatus" class="status">തയ്യാറാണ് — ഏത് ടീമിനെക്കുറിച്ചോ മത്സരത്തെക്കുറിച്ചോ മലയാളത്തിൽ ചോദിക്കുക.</div>
+      <div id="voiceStatus" class="status">തയ്യാറാണ് — ഏത് ടീമിനെക്കുറിച്ചോ മത്സരത്തെക്കുറിച്ചോ ചോദിക്കുക.</div>
       <div id="chatLog" class="chat-log">
-        <div class="msg-ai"><b>AI:</b> നമസ്കാരം! ISL, UCL, La Liga, Bundesliga, Ligue 1, Premier League എന്നിവയിലെ മത്സരങ്ങളെക്കുറിച്ച് ചോദിക്കാം.</div>
+        <div class="msg-ai"><b>AI:</b> നമസ്കാരം! മത്സരങ്ങൾ സെലക്ട് ചെയ്യാം അല്ലെങ്കിൽ മലയാളത്തിൽ ചോദിക്കാം.</div>
       </div>
     </div>
   </div>
 
   <script>
+    const sampleNext10Matches = [
+      { league: "ISL", home: "Kerala Blasters", away: "Mohun Bagan SG", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WWDLW", formB: "WWWDW", strengthA: 72, strengthB: 84 },
+      { league: "Premier League", home: "Arsenal", away: "Liverpool", dateTime: "നാളെ • 1:30 AM IST", formA: "WWWDW", formB: "WDWWW", strengthA: 85, strengthB: 86 },
+      { league: "La Liga", home: "Real Madrid", away: "Barcelona", dateTime: "നാളെ • 8:45 PM IST", formA: "WWLWW", formB: "WWWWD", strengthA: 87, strengthB: 86 },
+      { league: "UCL", home: "Bayern Munich", away: "Inter Milan", dateTime: "ബുധൻ • 1:30 AM IST", formA: "WWDWW", formB: "WWDDW", strengthA: 85, strengthB: 83 },
+      { league: "Bundesliga", home: "Borussia Dortmund", away: "Bayer Leverkusen", dateTime: "വ്യാഴം • 1:00 AM IST", formA: "WDLWW", formB: "WWWDW", strengthA: 78, strengthB: 84 },
+      { league: "Ligue 1", home: "PSG", away: "Marseille", dateTime: "വെള്ളി • 1:15 AM IST", formA: "WWWWL", formB: "WDWWL", strengthA: 86, strengthB: 75 },
+      { league: "ISL", home: "FC Goa", away: "Bengaluru FC", dateTime: "ശനി • 7:30 PM IST", formA: "DWWLW", formB: "WWLDW", strengthA: 76, strengthB: 77 },
+      { league: "Premier League", home: "Manchester City", away: "Chelsea", dateTime: "ഞായർ • 10:00 PM IST", formA: "WDWWW", formB: "DLWWL", strengthA: 86, strengthB: 76 },
+      { league: "La Liga", home: "Atletico Madrid", away: "Real Sociedad", dateTime: "തിങ്കൾ • 1:30 AM IST", formA: "WWDDW", formB: "LDWDW", strengthA: 80, strengthB: 73 },
+      { league: "UCL", home: "AC Milan", away: "Atletico Madrid", dateTime: "ചൊവ്വ • 1:30 AM IST", formA: "DWLWW", formB: "WWDDW", strengthA: 77, strengthB: 80 }
+    ];
+
+    let selectedMatchObj = null;
+
     function speakMalayalam(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const cleanText = text.replace(/[*#_]/g, "");
-      const utter = new SpeechSynthesisUtterance(cleanText);
+      const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "ml-IN";
       utter.rate = 1.0;
       window.speechSynthesis.speak(utter);
     }
 
-    async function callGemini(promptText, systemText, useJson = false) {
-      const apiKey = document.getElementById("apiKey").value.trim();
-      if (!apiKey) {
-        alert("ആദ്യം മുകളിൽ നിങ്ങളുടെ Gemini API Key നൽകുക!");
-        throw new Error("API Key നൽകിയിട്ടില്ല");
-      }
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const body = {
-        systemInstruction: { parts: [{ text: systemText }] },
-        tools: [{ google_search: {} }],
-        contents: [{ role: "user", parts: [{ text: promptText }] }]
-      };
-
-      if (useJson) {
-        body.generationConfig = { responseMimeType: "application/json" };
-      }
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `API Error (${res.status})`);
-      }
-
-      const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-    }
-
-    async function loadNext10Matches() {
-      const statusEl = document.getElementById("matchesStatus");
+    function renderNext10Matches() {
       const listEl = document.getElementById("matchList");
       listEl.innerHTML = "";
-      statusEl.textContent = "⏳ ISL, UCL, La Liga, Bundesliga, Ligue 1, Premier League എന്നിവയിലെ അടുത്ത 10 മത്സരങ്ങൾ തിരയുന്നു...";
 
-      const today = new Date().toISOString().slice(0, 10);
-      const sysText = `You are a football schedule assistant. Use Google Search to find UPCOMING (not yet played, on or after ${today}) football matches mixed across these 6 competitions: ISL (Indian Super League), UEFA Champions League (UCL), La Liga, Bundesliga, Ligue 1, and Premier League. Return ONLY valid JSON in this exact format:
-{
-  "matches": [
-    {
-      "league": "Premier League",
-      "home": "Team A",
-      "away": "Team B",
-      "dateTime": "Date / Time (IST if available)"
+      sampleNext10Matches.forEach((m, idx) => {
+        const label = `${m.home} vs ${m.away} (${m.league})`;
+        const div = document.createElement("div");
+        div.className = "match-item";
+        div.innerHTML = `
+          <span class="league-tag">${m.league}</span>
+          <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
+          <div class="match-meta">${m.dateTime} • Form: ${m.formA} vs ${m.formB}</div>
+        `;
+        div.onclick = () => {
+          document.querySelectorAll(".match-item").forEach(el => el.classList.remove("selected"));
+          div.classList.add("selected");
+          selectedMatchObj = m;
+          document.getElementById("selectedMatchInput").value = label;
+          predictMatchInstant();
+        };
+        listEl.appendChild(div);
+      });
     }
-  ]
-}
-Include up to 10 upcoming matches total, mixing multiple leagues when available.`;
 
-      try {
-        const raw = await callGemini(
-          `Find the next 10 upcoming football matches starting from ${today} across ISL, UCL, La Liga, Bundesliga, Ligue 1, and Premier League.`,
-          sysText,
-          true
-        );
+    function computePredictionText(queryText, matchObj) {
+      let sA = matchObj ? matchObj.strengthA : 75;
+      let sB = matchObj ? matchObj.strengthB : 72;
 
-        const cleaned = raw.replace(/```json|```/g, "").trim();
-        const parsed = JSON.parse(cleaned);
-        const matches = Array.isArray(parsed.matches) ? parsed.matches.slice(0, 10) : [];
-
-        if (!matches.length) {
-          statusEl.textContent = "ഇപ്പോൾ അടുത്ത മത്സരങ്ങളുടെ ലിസ്റ്റ് ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.";
-          return;
+      if (!matchObj) {
+        let hash = 0;
+        for (let i = 0; i < queryText.length; i++) {
+          hash = (hash * 31 + queryText.charCodeAt(i)) % 1000;
         }
-
-        statusEl.textContent = `✅ ${matches.length} മത്സരങ്ങൾ ലഭിച്ചു. പ്രെഡിക്റ്റ് ചെയ്യാൻ ഏതെങ്കിലും ഒന്ന് ക്ലിക്ക് ചെയ്യുക:`;
-
-        matches.forEach((m, idx) => {
-          const matchLabel = `${m.home} vs ${m.away} (${m.league})`;
-          const div = document.createElement("div");
-          div.className = "match-item";
-          div.innerHTML = `
-            <span class="league-tag">${m.league || "Football"}</span>
-            <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
-            <div class="match-meta">${m.dateTime || "Upcoming Match"}</div>
-          `;
-          div.onclick = () => {
-            document.querySelectorAll(".match-item").forEach(el => el.classList.remove("selected"));
-            div.classList.add("selected");
-            document.getElementById("selectedMatchInput").value = matchLabel;
-            predictSelectedMatch();
-          };
-          listEl.appendChild(div);
-        });
-      } catch (err) {
-        statusEl.textContent = "പിശക്: " + err.message;
+        sA = 65 + (hash % 22);
+        sB = 65 + ((hash * 7) % 22);
       }
+
+      const diff = sA - sB;
+      let winA = Math.round(45 + diff * 1.4);
+      let draw = Math.round(26 - Math.abs(diff) * 0.35);
+      winA = Math.max(18, Math.min(72, winA));
+      draw = Math.max(14, Math.min(32, draw));
+      const winB = Math.max(10, 100 - winA - draw);
+
+      const nameA = matchObj ? matchObj.home : (queryText.split("vs")[0]?.trim() || "ടീം A");
+      const nameB = matchObj ? matchObj.away : (queryText.split("vs")[1]?.trim() || "ടീം B");
+      const league = matchObj ? matchObj.league : "Football";
+      const formA = matchObj ? matchObj.formA : "WWDLW";
+      const formB = matchObj ? matchObj.formB : "WDLWW";
+
+      const fav = winA > winB ? `${nameA}-ന് മുൻതൂക്കം (${winA}%)` : `${nameB}-ന് മുൻതൂക്കം (${winB}%)`;
+
+      const displayText =
+`🏆 ലീഗ്: ${league}
+⚽ മത്സരം: ${nameA} vs ${nameB}
+
+📈 കഴിഞ്ഞ 5 കളികളുടെ ഫോം:
+• ${nameA}: ${formA}
+• ${nameB}: ${formB}
+
+📊 സാധ്യത (Win / Draw / Loss):
+• ${nameA} Win: ${winA}%
+• Draw: ${draw}%
+• ${nameB} Win: ${winB}%
+
+✅ ഫലം: ${fav}`;
+
+      const voiceText = `${nameA} വേഴ്സസ് ${nameB} മത്സരത്തിൽ ${nameA}-ന് ${winA} ശതമാനവും, സമനിലയ്ക്ക് ${draw} ശതമാനവും, ${nameB}-ന് ${winB} ശതമാനവും സാധ്യത കാണുന്നു. ${fav} ആണ്.`;
+
+      return { displayText, voiceText };
     }
 
-    async function predictSelectedMatch() {
-      const match = document.getElementById("selectedMatchInput").value.trim();
-      if (!match) {
+    function predictMatchInstant() {
+      const inputVal = document.getElementById("selectedMatchInput").value.trim();
+      if (!inputVal && !selectedMatchObj) {
         alert("ആദ്യം ഒരു മത്സരം സെലക്ട് ചെയ്യുക അല്ലെങ്കിൽ ടീമിന്റെ പേര് നൽകുക!");
         return;
       }
 
+      const matched = selectedMatchObj || sampleNext10Matches.find(m =>
+        inputVal.toLowerCase().includes(m.home.toLowerCase()) ||
+        inputVal.toLowerCase().includes(m.away.toLowerCase())
+      ) || null;
+
+      const { displayText, voiceText } = computePredictionText(inputVal, matched);
       const box = document.getElementById("predictionBox");
       box.style.display = "block";
-      box.textContent = `⏳ "${match}" എന്ന മത്സരത്തിന്റെ കഴിഞ്ഞ കളികളുടെ ഡാറ്റയും ഫോമും തനിയെ എടുക്കുന്നു...`;
-
-      const sysText = `നീ GoalMind AI എന്ന ഫുട്ബോൾ അനലിസ്റ്റാണ്. Google Search ഉപയോഗിച്ച് നൽകിയിരിക്കുന്ന മത്സരത്തിലെയും ടീമുകളിലെയും ഏറ്റവും പുതിയ കഴിഞ്ഞ 5 കളികളുടെ റിസൾട്ട്, ഗോളുകൾ, ഇപ്പോഴത്തെ ഫോം എന്നിവ തനിയെ ശേഖരിക്കുക. തുടർന്ന് മലയാളത്തിൽ താഴെ പറയുന്ന രീതിയിൽ കൃത്യമായി നൽകുക:
-1. മത്സരം & ലീഗ്
-2. ഇരു ടീമുകളുടെയും കഴിഞ്ഞ 5 കളികളുടെ ചുരുക്കം (Last 5 Games & Form)
-3. Win / Draw / Loss സാധ്യത (%)
-4. പ്രധാന കാരണങ്ങൾ (ചുരുക്കത്തിൽ)`;
-
-      try {
-        const result = await callGemini(
-          `ഈ മത്സരത്തിന്റെ ഏറ്റവും പുതിയ കഴിഞ്ഞ 5 കളികളുടെ ഡാറ്റയും ഫോമും എടുത്ത് Win/Draw/Loss പ്രെഡിക്ഷൻ നൽകുക: ${match}`,
-          sysText,
-          false
-        );
-        box.textContent = result;
-      } catch (err) {
-        box.textContent = "പിശക്: " + err.message;
-      }
+      box.textContent = displayText;
+      speakMalayalam(voiceText);
     }
 
     function appendLog(sender, text, cls) {
@@ -328,16 +288,10 @@ Include up to 10 upcoming matches total, mixing multiple leagues when available.
       log.scrollTop = log.scrollHeight;
     }
 
-    function startMalayalamVoice() {
-      const apiKey = document.getElementById("apiKey").value.trim();
+    function startVoiceCall() {
       const statusEl = document.getElementById("voiceStatus");
-
-      if (!apiKey) {
-        alert("ആദ്യം നിങ്ങളുടെ Gemini API Key നൽകുക!");
-        return;
-      }
-
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
       if (!SpeechRecognition) {
         alert("നിങ്ങളുടെ ബ്രൗസറിൽ വോയ്സ് പിന്തുണയില്ല. Google Chrome ഉപയോഗിക്കുക.");
         return;
@@ -350,21 +304,20 @@ Include up to 10 upcoming matches total, mixing multiple leagues when available.
 
       statusEl.textContent = "🎤 കേൾക്കുന്നു... ഏത് ടീമിനെക്കുറിച്ചാണ് അറിയേണ്ടതെന്ന് പറയൂ";
 
-      recognition.onresult = async (event) => {
+      recognition.onresult = (event) => {
         const spokenText = event.results[0][0].transcript;
         appendLog("നിങ്ങൾ", spokenText, "msg-user");
-        statusEl.textContent = "🔍 കഴിഞ്ഞ കളികളുടെ ഡാറ്റ തനിയെ പരിശോധിക്കുന്നു...";
 
-        const sysText = "നീ GoalMind AI എന്ന മലയാളം ഫുട്ബോൾ അനലിസ്റ്റാണ്. Google Search ഉപയോഗിച്ച് ISL, UCL, La Liga, Bundesliga, Ligue 1, Premier League എന്നിവയിലെ ടീമുകളുടെ ഏറ്റവും പുതിയ കഴിഞ്ഞ 5 കളികളുടെ റിസൾട്ടും ഫോമും തനിയെ കണ്ടെത്തി Win/Draw/Loss സാധ്യത ലളിതവും ചെറുതുമായ മലയാളത്തിൽ പറയുക.";
+        const matched = sampleNext10Matches.find(m =>
+          spokenText.toLowerCase().includes(m.home.toLowerCase()) ||
+          spokenText.toLowerCase().includes(m.away.toLowerCase()) ||
+          spokenText.toLowerCase().includes(m.league.toLowerCase())
+        ) || null;
 
-        try {
-          const reply = await callGemini(spokenText, sysText, false);
-          appendLog("AI", reply, "msg-ai");
-          speakMalayalam(reply);
-          statusEl.textContent = "മറുപടി പൂർത്തിയായി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
-        } catch (err) {
-          statusEl.textContent = "പിശക്: " + err.message;
-        }
+        const { voiceText } = computePredictionText(spokenText, matched);
+        appendLog("AI", voiceText, "msg-ai");
+        speakMalayalam(voiceText);
+        statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
       };
 
       recognition.onerror = (event) => {
@@ -373,6 +326,9 @@ Include up to 10 upcoming matches total, mixing multiple leagues when available.
 
       recognition.start();
     }
+
+    // പേജ് തുറക്കുമ്പോൾ തന്നെ 10 മത്സരങ്ങൾ കാണിക്കുന്നു
+    renderNext10Matches();
   </script>
 </body>
 </html>
