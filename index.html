@@ -250,13 +250,17 @@
       <div id="predictionBox" class="result-box"></div>
     </div>
 
-    <!-- Malayalam Voice Call (1-Minute Continuous Listening) -->
+    <!-- Malayalam Voice Call & Text Ask -->
     <div class="card">
       <h2>📞 മലയാളം വോയ്സ് കോൾ (1 മിനിറ്റ് വരെ സംസാരിക്കാം)</h2>
       <button id="talkBtn" class="secondary" onclick="toggleVoiceCall()">
         📞 ചോദിക്കുക (1 മിനിറ്റ് സംസാരിക്കാം)
       </button>
-      <div id="voiceStatus" class="status">വോയ്സ് കോൾ തയ്യാറാണ് — ബട്ടൺ അമർത്തി 1 മിനിറ്റ് വരെ ചോദ്യം പറയാം.</div>
+
+      <input id="typedQuestionInput" type="text" placeholder="മൈക്രോഫോൺ തടസ്സമുണ്ടെങ്കിൽ ചോദ്യം ഇവിടെ ടൈപ്പ് ചെയ്യുക..." onkeydown="if(event.key==='Enter') sendTypedQuestion()" />
+      <button class="ghost" onclick="sendTypedQuestion()">💬 ടൈപ്പ് ചെയ്ത ചോദ്യം അയക്കുക</button>
+
+      <div id="voiceStatus" class="status">വോയ്സ് കോൾ തയ്യാറാണ് — ബട്ടൺ അമർത്തി 1 മിനിറ്റ് വരെ ചോദ്യം പറയാം അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യാം.</div>
       <div id="chatLog" class="chat-log">
         <div class="msg-ai"><b>AI:</b> നമസ്കാരം! മത്സരങ്ങളെക്കുറിച്ചോ ഫുട്ബോളിനെക്കുറിച്ചോ ചോദിക്കാം; മലയാളത്തിൽ മറുപടി ലഭിക്കും.</div>
       </div>
@@ -264,11 +268,11 @@
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "goalmind_owner_pin_v17";
-    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v17";
-    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v17";
-    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v17";
-    const AI_MATCHES_CACHE_KEY = "goalmind_ai_matches_cache_v17";
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v18";
+    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v18";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v18";
+    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v18";
+    const AI_MATCHES_CACHE_KEY = "goalmind_ai_matches_cache_v18";
 
     const fallbackMatches = [
       { league: "ISL", home: "Mumbai City FC", away: "East Bengal FC", dateTime: "ഇന്ന് • 5:00 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 80, strengthB: 77 },
@@ -754,7 +758,7 @@
       const cleanQuestion = (spokenText || "").trim();
 
       if (!cleanQuestion) {
-        const emptyMsg = "ഒരു മിനിറ്റിനുള്ളിൽ ചോദ്യം ഒന്നും കേൾക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.";
+        const emptyMsg = "ചോദ്യം ഒന്നും ലഭിച്ചില്ല. സംസാരിക്കുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.";
         statusEl.textContent = emptyMsg;
         speakMalayalam(emptyMsg);
         return;
@@ -769,7 +773,7 @@
           const aiReply = await askGeminiInMalayalam(apiKey, cleanQuestion);
           appendLog("AI", aiReply, "msg-ai");
           speakMalayalam(aiReply);
-          statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
+          statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാം.";
           return;
         } catch (e) {}
       }
@@ -784,7 +788,18 @@
       const replyMalayalam = `ചോദിച്ചതിന്റെ മറുപടി: ${voiceMalayalam}`;
       appendLog("AI", replyMalayalam, "msg-ai");
       speakMalayalam(replyMalayalam);
-      statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
+      statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാം.";
+    }
+
+    function sendTypedQuestion() {
+      const inputEl = document.getElementById("typedQuestionInput");
+      const q = (inputEl.value || "").trim();
+      if (!q) {
+        alert("ദയവായി ഒരു ചോദ്യം ടൈപ്പ് ചെയ്യുക!");
+        return;
+      }
+      inputEl.value = "";
+      processSpokenQuestion(q);
     }
 
     function finishVoiceCall(reasonError = false) {
@@ -798,7 +813,7 @@
       } catch (e) {}
 
       if (reasonError) {
-        const errMalayalam = "മൈക്രോഫോൺ ഉപയോഗിക്കുന്നതിൽ തടസ്സം വന്നു. അനുമതി നൽകി വീണ്ടും ശ്രമിക്കുക.";
+        const errMalayalam = "മൈക്രോഫോൺ ഉപയോഗിക്കുന്നതിൽ തടസ്സം വന്നു. താഴെയുള്ള ബോക്സിൽ ചോദ്യം ടൈപ്പ് ചെയ്ത് അയക്കാം.";
         document.getElementById("voiceStatus").textContent = errMalayalam;
         speakMalayalam(errMalayalam);
         return;
@@ -817,7 +832,7 @@
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
       if (!SpeechRecognition) {
-        alert("നിങ്ങളുടെ ബ്രൗസറിൽ വോയ്സ് പിന്തുണയില്ല. Google Chrome ഉപയോഗിക്കുക.");
+        alert("നിങ്ങളുടെ ബ്രൗസറിൽ വോയ്സ് പിന്തുണയില്ല. താഴെയുള്ള ബോക്സിൽ ചോദ്യം ടൈപ്പ് ചെയ്ത് അയക്കാം.");
         return;
       }
 
@@ -860,7 +875,6 @@
       };
 
       recognition.onend = () => {
-        // If 1-minute window has not ended yet, restart recognition automatically so it doesn't cut in 2 seconds
         if (isListening && remainingSeconds > 0) {
           try {
             recognition.start();
