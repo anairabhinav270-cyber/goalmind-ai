@@ -184,7 +184,7 @@
 
         <label for="ownerApiKeyInput">നിങ്ങളുടെ Gemini API Key:</label>
         <input id="ownerApiKeyInput" type="password" placeholder="AIzaSy... (നിങ്ങളുടെ API Key ഇവിടെ നൽകുക)" />
-        <button onclick="saveOwnerApiKey()">API Key സേവ് ചെയ്ത് അടുത്ത 5 മാച്ചുകൾ എടുക്കുക</button>
+        <button onclick="saveOwnerApiKey()">API Key സേവ് ചെയ്യുക</button>
         <div id="apiKeyStatusNote" class="status"></div>
 
         <h3>🎙️ വോയ്സ് കസ്റ്റമൈസേഷൻ (നിങ്ങൾക്ക് മാത്രം)</h3>
@@ -252,8 +252,8 @@
     <!-- Step 1: Upcoming Next 5 Matches -->
     <div class="card">
       <h2>🗓️ 1. ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (Next 5 Matches)</h2>
-      <button onclick="renderMatches(true)">🔄 അടുത്ത 5 മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുക</button>
-      <div id="matchSourceNote" class="status">അടുത്ത 5 മത്സരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>
+      <button onclick="renderMatches()">🔄 അടുത്ത 5 മത്സരങ്ങൾ കാണിക്കുക</button>
+      <div id="matchSourceNote" class="status">ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (IST) — ഒന്ന് സെലക്ട് ചെയ്യുക.</div>
       <div id="matchList" class="match-list"></div>
     </div>
 
@@ -289,14 +289,13 @@
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "goalmind_owner_pin_v23";
-    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v23";
-    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v23";
-    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v23";
-    const AI_MATCHES_CACHE_KEY = "goalmind_ai_next5_cache_v23";
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v24";
+    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v24";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v24";
+    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v24";
     const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
-    // Next 5 earliest upcoming matches (Dec 13, 2026 IST)
+    // Earliest upcoming 5 matches in IST (Dec 13, 2026)
     const next5Matches = [
       {
         league: "ISL",
@@ -340,7 +339,7 @@
         formB: "WDLWW",
         strengthA: 87,
         strengthB: 76,
-        reasonNote: "എമിറേറ്റ്സ് സ്റ്റേഡിയത്തിലെ ആഴ്സണലിന്റെ മികച്ച ഫോമും സെറ്റ്-പീസ് / മധ്യനിര നിയന്ത്രണവും അവർക്ക് ഉയർന്ന വിജയസാധ്യത നൽകുന്നു."
+        reasonNote: "എമിറേറ്റ്സ് സ്റ്റേഡിയത്തിലെ ആഴ്സണലിന്റെ മികച്ച ഫോമും മധ്യനിര നിയന്ത്രണവും അവർക്ക് ഉയർന്ന വിജയസാധ്യത നൽകുന്നു."
       },
       {
         league: "Premier League",
@@ -394,7 +393,7 @@
       document.getElementById("ownerUnlockedBox").classList.add("hidden");
       document.getElementById("pinLockedBox").classList.remove("hidden");
       document.getElementById("secretOwnerCard").classList.add("hidden");
-      renderMatches(false);
+      renderMatches();
     }
 
     function updateApiKeyIndicator() {
@@ -420,7 +419,7 @@
         document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
         updateApiKeyIndicator();
         populateVoiceList();
-        renderMatches(true);
+        renderMatches();
         alert("പുതിയ രഹസ്യ PIN സെറ്റ് ചെയ്തു!");
         return;
       }
@@ -432,7 +431,7 @@
         document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
         updateApiKeyIndicator();
         populateVoiceList();
-        renderMatches(true);
+        renderMatches();
       } else {
         document.getElementById("pinStatus").textContent = "PIN തെറ്റാണ്! വീണ്ടും ശ്രമിക്കുക.";
       }
@@ -445,13 +444,13 @@
         localStorage.removeItem(API_KEY_STORAGE);
         updateApiKeyIndicator();
         alert("API Key നീക്കം ചെയ്തു.");
-        renderMatches(false);
+        renderMatches();
         return;
       }
       localStorage.setItem(API_KEY_STORAGE, key);
       updateApiKeyIndicator();
-      alert("API Key സേവ് ചെയ്തു! അടുത്ത 5 മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുന്നു...");
-      renderMatches(true);
+      alert("API Key സേവ് ചെയ്തു!");
+      renderMatches();
     }
 
     function getStoredApiKey() {
@@ -479,7 +478,7 @@
       const league = document.getElementById("newLeague").value || "ISL";
       const home = document.getElementById("newTeamA").value.trim();
       const away = document.getElementById("newTeamB").value.trim();
-      const dateTime = document.getElementById("newTime").value.trim() || "സ്വകാര്യ മത്സരം";
+      const dateTime = document.getElementById("newTime").value.trim() || "സ്വകാര്യ മത്സരം • IST";
 
       if (!home || !away) {
         alert("രണ്ട് ടീമുകളുടെയും പേര് നൽകുക!");
@@ -503,7 +502,7 @@
       document.getElementById("newTeamA").value = "";
       document.getElementById("newTeamB").value = "";
       document.getElementById("newTime").value = "";
-      renderMatches(false);
+      renderMatches();
       alert(`${home} vs ${away} ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
     }
 
@@ -614,40 +613,22 @@
       window.speechSynthesis.onvoiceschanged = populateVoiceList;
     }
 
-    async function fetchNext5MatchesFromGemini(apiKey) {
-      const nowIso = new Date().toISOString();
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const prompt = `Current UTC timestamp: ${nowIso} (IST is UTC+5:30). List ONLY the next 5 earliest upcoming football matches across ISL, La Liga, Premier League, UCL, Bundesliga, Ligue 1 starting after this timestamp. Return ONLY a valid JSON array of 5 objects having keys: league, home, away, dateTime, formA, formB, strengthA, strengthB, reasonNote (in Malayalam). No markdown, no extra text.`;
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || ("API HTTP " + res.status));
+    function formatUtcToIstText(rawTimeStr) {
+      const str = String(rawTimeStr || "");
+      const isoMatch = str.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z/i);
+      if (isoMatch) {
+        const d = new Date(isoMatch[0]);
+        if (!Number.isNaN(d.getTime())) {
+          const istFormatted = d.toLocaleTimeString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+          });
+          return `ഇന്ന് • ${istFormatted} IST`;
+        }
       }
-      const data = await res.json();
-      let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      rawText = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
-      const parsed = JSON.parse(rawText);
-      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("Empty array");
-
-      return parsed.slice(0, 5).map(item => ({
-        league: String(item.league || "Football"),
-        home: String(item.home || "Team A"),
-        away: String(item.away || "Team B"),
-        dateTime: String(item.dateTime || "ഉടൻ • IST"),
-        formA: String(item.formA || "WWDLW"),
-        formB: String(item.formB || "WDLWW"),
-        strengthA: Number(item.strengthA) || 76,
-        strengthB: Number(item.strengthB) || 75,
-        reasonNote: String(item.reasonNote || "")
-      }));
+      return str.replace(/UTC/gi, "IST");
     }
 
     function drawMatchCards(matchesArray) {
@@ -659,47 +640,26 @@
 
       topFive.forEach((m, idx) => {
         const badge = m.isPrivate ? "🔒 എന്റേത് • " : "";
+        const displayTime = formatUtcToIstText(m.dateTime);
         const div = document.createElement("div");
         div.className = "match-item";
         div.innerHTML = `
           <span class="league-tag">${badge}${m.league}</span>
           <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
-          <div class="match-meta">${m.dateTime}</div>
+          <div class="match-meta">${displayTime}</div>
         `;
         div.onclick = () => selectMatchByIndex(idx);
         listEl.appendChild(div);
       });
     }
 
-    async function renderMatches(forceAiRefresh = false) {
+    function renderMatches() {
       const noteEl = document.getElementById("matchSourceNote");
       const priv = getPrivateMatches();
-      const apiKey = getStoredApiKey();
-      const todayKey = new Date().toISOString().slice(0, 10);
-
-      if (apiKey) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(AI_MATCHES_CACHE_KEY) || "null");
-          if (!forceAiRefresh && cached && cached.date === todayKey && Array.isArray(cached.matches) && cached.matches.length > 0) {
-            drawMatchCards([...priv, ...cached.matches].slice(0, 5));
-            if (noteEl) noteEl.textContent = "✅ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ — ഒന്ന് സെലക്ട് ചെയ്യുക.";
-            return;
-          }
-
-          if (noteEl) noteEl.textContent = "⏳ അടുത്ത 5 മത്സരങ്ങൾ എടുക്കുന്നു...";
-          const aiMatches = await fetchNext5MatchesFromGemini(apiKey);
-          localStorage.setItem(AI_MATCHES_CACHE_KEY, JSON.stringify({ date: todayKey, matches: aiMatches }));
-          drawMatchCards([...priv, ...aiMatches].slice(0, 5));
-          if (noteEl) noteEl.textContent = "✅ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു — ഒന്ന് സെലക്ട് ചെയ്യുക.";
-          return;
-        } catch (err) {
-          if (noteEl) noteEl.textContent = "ℹ️ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (Dec 13) — ഒന്ന് സെലക്ട് ചെയ്യുക.";
-        }
-      } else {
-        if (noteEl) noteEl.textContent = "ℹ️ ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (Dec 13) — ഒന്ന് സെലക്ട് ചെയ്യുക.";
-      }
-
       drawMatchCards([...priv, ...next5Matches].slice(0, 5));
+      if (noteEl) {
+        noteEl.textContent = "✅ ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (IST) — ഒന്ന് സെലക്ട് ചെയ്യുക.";
+      }
     }
 
     function selectMatchByIndex(idx) {
@@ -871,8 +831,8 @@
         return `${pred.shortVoiceText} കാരണം: ${pred.defaultReason}`;
       }
 
-      const listPreview = currentMatches.map(m => `${m.home} vs ${m.away} (${m.dateTime})`).join(", ");
-      return `ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ: ${listPreview}. മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്താൽ Win/Draw/Loss കാണാം.`;
+      const listPreview = currentMatches.map(m => `${m.home} vs ${m.away} (${formatUtcToIstText(m.dateTime)})`).join(", ");
+      return `ഇനി ഏറ്റവും പെട്ടെന്നുള്ള 5 മത്സരങ്ങൾ (IST): ${listPreview}. മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്താൽ Win/Draw/Loss കാണാം.`;
     }
 
     function appendLog(sender, text, cls) {
@@ -1050,7 +1010,7 @@
       }
     }
 
-    renderMatches(false);
+    renderMatches();
   </script>
 </body>
 </html>
