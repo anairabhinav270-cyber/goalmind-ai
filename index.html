@@ -262,17 +262,18 @@
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "goalmind_owner_pin_v13";
-    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v13";
-    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v13";
-    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v13";
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v14";
+    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v14";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v14";
+    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v14";
 
     const publicMatches = [
-      { league: "ISL", home: "Kerala Blasters", away: "Punjab FC", dateTime: "Upcoming • 7:30 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 76, strengthB: 75 },
-      { league: "Premier League", home: "Arsenal", away: "Liverpool", dateTime: "Upcoming • 1:30 AM IST", formA: "WWWDW", formB: "WDWWW", strengthA: 85, strengthB: 86 },
-      { league: "La Liga", home: "Real Madrid", away: "Barcelona", dateTime: "Upcoming • 8:45 PM IST", formA: "WWLWW", formB: "WWWWD", strengthA: 87, strengthB: 86 },
-      { league: "UCL", home: "Bayern Munich", away: "Inter Milan", dateTime: "Upcoming • 1:30 AM IST", formA: "WWDWW", formB: "WWDDW", strengthA: 85, strengthB: 83 },
-      { league: "Bundesliga", home: "Borussia Dortmund", away: "Bayer Leverkusen", dateTime: "Upcoming • 1:00 AM IST", formA: "WDLWW", formB: "WWWDW", strengthA: 78, strengthB: 84 }
+      { league: "ISL", home: "Mumbai City FC", away: "East Bengal FC", dateTime: "ഇന്ന് • 5:00 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 80, strengthB: 77 },
+      { league: "ISL", home: "Churchill Brothers FC Goa", away: "FC Goa", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WDLWD", formB: "WWLDW", strengthA: 74, strengthB: 81 },
+      { league: "Premier League", home: "Arsenal", away: "AFC Bournemouth", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WWWDW", formB: "WDLWW", strengthA: 86, strengthB: 77 },
+      { league: "Premier League", home: "Brighton & Hove Albion", away: "Everton", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WLDWW", formB: "LDLWD", strengthA: 79, strengthB: 74 },
+      { league: "Premier League", home: "Sunderland", away: "Nottingham Forest", dateTime: "ഇന്ന് • 7:30 PM IST", formA: "WDWLD", formB: "WWLDL", strengthA: 73, strengthB: 76 },
+      { league: "Premier League", home: "Coventry City", away: "Aston Villa", dateTime: "ഇന്ന് • 10:00 PM IST", formA: "WWLWD", formB: "WDWWW", strengthA: 72, strengthB: 83 }
     ];
 
     let tapCount = 0;
@@ -401,7 +402,7 @@
       document.getElementById("newTeamB").value = "";
       document.getElementById("newTime").value = "";
       renderMatches();
-      alert(`${home} vs${away} ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
+      alert(`${home} vs ${away} ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
     }
 
     function getVisibleMatches() {
@@ -453,11 +454,265 @@
         const isMl = voice.lang && voice.lang.toLowerCase().startsWith("ml");
         const opt = document.createElement("option");
         opt.value = String(index);
-        opt.textContent = `${isMl ? "⭐ മലയാളം: " : ""}${voice.name} (${voice.lang})`; select.appendChild(opt); });  if (prefs.rate) document.getElementById("rateSelect").value = prefs.rate; if (prefs.pitch) document.getElementById("pitchSelect").value = prefs.pitch;  if (prefs.voiceName) { const savedIdx = availableVoices.findIndex(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang); if (savedIdx >= 0) { select.value = String(savedIdx); return; } } select.value = prefs.selectedVal \vert{}\vert{} "default"; }  function speakMalayalam(malayalamText) { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const utter = new SpeechSynthesisUtterance((malayalamText \vert{}\vert{} "").trim()); const prefs = getVoicePrefs();  const useCustom = isOwnerUnlocked && document.getElementById("voiceSelect"); const val = useCustom ? document.getElementById("voiceSelect").value : (prefs.selectedVal \vert{}\vert{} "default");  if (val && val !== "default" && availableVoices[Number(val)]) { const chosenVoice = availableVoices[Number(val)]; utter.voice = chosenVoice; utter.lang = chosenVoice.lang \vert{}\vert{} "ml-IN"; } else if (prefs.voiceName && availableVoices.length > 0) { const savedVoice = availableVoices.find(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang); if (savedVoice) { utter.voice = savedVoice; utter.lang = savedVoice.lang \vert{}\vert{} "ml-IN"; } } else { const mlVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("ml")); if (mlVoice) utter.voice = mlVoice; utter.lang = "ml-IN"; }  const rateVal = useCustom ? document.getElementById("rateSelect").value : prefs.rate; const pitchVal = useCustom ? document.getElementById("pitchSelect").value : prefs.pitch; utter.rate = Number(rateVal \vert{}\vert{} 1.0); utter.pitch = Number(pitchVal \vert{}\vert{} 1.0); window.speechSynthesis.speak(utter); }  function onVoiceChanged() { if (!isOwnerUnlocked) return; saveVoicePrefs(); previewCustomVoice(); }  function previewCustomVoice() { if (!isOwnerUnlocked) return; speakMalayalam("നമസ്കാരം! നിങ്ങൾ തിരഞ്ഞെടുത്ത വോയ്സ് ക്രമീകരണം ഇതാണ്."); }  if ("speechSynthesis" in window) { populateVoiceList(); window.speechSynthesis.onvoiceschanged = populateVoiceList; }  function renderMatches() { const listEl = document.getElementById("matchList"); listEl.innerHTML = ""; const visible = getVisibleMatches();  visible.forEach((m, idx) => { const label = `${m.home} vs ${m.away} (${m.league})`;
+        opt.textContent = `${isMl ? "⭐ മലയാളം: " : ""}${voice.name} (${voice.lang})`;
+        select.appendChild(opt);
+      });
+
+      if (prefs.rate) document.getElementById("rateSelect").value = prefs.rate;
+      if (prefs.pitch) document.getElementById("pitchSelect").value = prefs.pitch;
+
+      if (prefs.voiceName) {
+        const savedIdx = availableVoices.findIndex(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang);
+        if (savedIdx >= 0) {
+          select.value = String(savedIdx);
+          return;
+        }
+      }
+      select.value = prefs.selectedVal || "default";
+    }
+
+    function speakMalayalam(malayalamText) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance((malayalamText || "").trim());
+      const prefs = getVoicePrefs();
+
+      const useCustom = isOwnerUnlocked && document.getElementById("voiceSelect");
+      const val = useCustom ? document.getElementById("voiceSelect").value : (prefs.selectedVal || "default");
+
+      if (val && val !== "default" && availableVoices[Number(val)]) {
+        const chosenVoice = availableVoices[Number(val)];
+        utter.voice = chosenVoice;
+        utter.lang = chosenVoice.lang || "ml-IN";
+      } else if (prefs.voiceName && availableVoices.length > 0) {
+        const savedVoice = availableVoices.find(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang);
+        if (savedVoice) {
+          utter.voice = savedVoice;
+          utter.lang = savedVoice.lang || "ml-IN";
+        }
+      } else {
+        const mlVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("ml"));
+        if (mlVoice) utter.voice = mlVoice;
+        utter.lang = "ml-IN";
+      }
+
+      const rateVal = useCustom ? document.getElementById("rateSelect").value : prefs.rate;
+      const pitchVal = useCustom ? document.getElementById("pitchSelect").value : prefs.pitch;
+      utter.rate = Number(rateVal || 1.0);
+      utter.pitch = Number(pitchVal || 1.0);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function onVoiceChanged() {
+      if (!isOwnerUnlocked) return;
+      saveVoicePrefs();
+      previewCustomVoice();
+    }
+
+    function previewCustomVoice() {
+      if (!isOwnerUnlocked) return;
+      speakMalayalam("നമസ്കാരം! നിങ്ങൾ തിരഞ്ഞെടുത്ത വോയ്സ് ക്രമീകരണം ഇതാണ്.");
+    }
+
+    if ("speechSynthesis" in window) {
+      populateVoiceList();
+      window.speechSynthesis.onvoiceschanged = populateVoiceList;
+    }
+
+    function renderMatches() {
+      const listEl = document.getElementById("matchList");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      const visible = getVisibleMatches();
+
+      visible.forEach((m, idx) => {
+        const label = `${m.home} vs ${m.away} (${m.league})`;
         const badge = m.isPrivate ? "🔒 എന്റേത് • " : "";
         const div = document.createElement("div");
         div.className = "match-item";
         div.innerHTML = `
           <span class="league-tag">${badge}${m.league}</span>
-          <div class="match-teams">${idx + 1}. ${m.home} vs${m.away}</div>
-          <div class
+          <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
+          <div class="match-meta">${m.dateTime} • Form: ${m.formA} vs ${m.formB}</div>
+        `;
+        div.onclick = () => {
+          document.querySelectorAll(".match-item").forEach(el => el.classList.remove("selected"));
+          div.classList.add("selected");
+          selectedMatchObj = m;
+          document.getElementById("selectedMatchInput").value = label;
+          predictMatch();
+        };
+        listEl.appendChild(div);
+      });
+    }
+
+    function computeLocalMalayalamPrediction(queryText, matchObj) {
+      let sA = matchObj ? matchObj.strengthA : 75;
+      let sB = matchObj ? matchObj.strengthB : 72;
+
+      if (!matchObj) {
+        let hash = 0;
+        for (let i = 0; i < queryText.length; i++) {
+          hash = (hash * 31 + queryText.charCodeAt(i)) % 1000;
+        }
+        sA = 65 + (hash % 22);
+        sB = 65 + ((hash * 7) % 22);
+      }
+
+      const diff = sA - sB;
+      let winA = Math.round(45 + diff * 1.4);
+      let draw = Math.round(26 - Math.abs(diff) * 0.35);
+      winA = Math.max(18, Math.min(72, winA));
+      draw = Math.max(14, Math.min(32, draw));
+      const winB = Math.max(10, 100 - winA - draw);
+
+      const nameA = matchObj ? matchObj.home : (queryText.split("vs")[0]?.trim() || "ആദ്യ ടീം");
+      const nameB = matchObj ? matchObj.away : (queryText.split("vs")[1]?.trim() || "രണ്ടാമത്തെ ടീം");
+      const league = matchObj ? matchObj.league : "ഫുട്ബോൾ";
+      const formA = matchObj ? matchObj.formA : "WWDLW";
+      const formB = matchObj ? matchObj.formB : "WDLWW";
+
+      const favText = winA >= winB
+        ? `${nameA}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winA} ശതമാനം)`
+        : `${nameB}-നാണ് കൂടുതൽ വിജയസാധ്യത (${winB} ശതമാനം)`;
+
+      const displayText =
+`ലീഗ്: ${league}
+മത്സരം: ${nameA} vs ${nameB}
+
+കഴിഞ്ഞ 5 കളികളുടെ ഫോം:
+• ${nameA}: ${formA}
+• ${nameB}: ${formB}
+
+വിജയ / സമനില സാധ്യത:
+• ${nameA} ജയിക്കാൻ: ${winA}%
+• സമനില (Draw): ${draw}%
+• ${nameB} ജയിക്കാൻ: ${winB}%
+
+വിലയിരുത്തൽ: ${favText}`;
+
+      const voiceMalayalam = `${nameA} വേഴ്സസ് ${nameB} മത്സരത്തിൽ ${nameA} ജയിക്കാൻ ${winA} ശതമാനവും, സമനിലയ്ക്ക് ${draw} ശതമാനവും, ${nameB} ജയിക്കാൻ ${winB} ശതമാനവും സാധ്യതയാണ്. ${favText}.`;
+
+      return { displayText, voiceMalayalam };
+    }
+
+    async function askGeminiInMalayalam(apiKey, userPrompt) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = `നീ ഒരു ഫുട്ബോൾ വിദഗ്ധനാണ്. സാധാരണവും വ്യക്തവുമായ മലയാളത്തിൽ എപ്പോഴും മറുപടി നൽകുക. ചോദ്യം: ${userPrompt}`;
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+
+      if (!res.ok) throw new Error("API error " + res.status);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Empty response");
+      return text.trim();
+    }
+
+    async function predictMatch() {
+      const inputVal = document.getElementById("selectedMatchInput").value.trim();
+      if (!inputVal && !selectedMatchObj) {
+        alert("ആദ്യം ഒരു മത്സരം തിരഞ്ഞെടുക്കുക!");
+        return;
+      }
+
+      const box = document.getElementById("predictionBox");
+      box.style.display = "block";
+
+      const apiKey = getActiveOwnerApiKey();
+      if (isOwnerUnlocked && apiKey) {
+        box.textContent = "വിശകലനം ചെയ്യുന്നു...";
+        try {
+          const aiReply = await askGeminiInMalayalam(apiKey, `${inputVal} എന്ന ഫുട്ബോൾ മത്സരത്തിന്റെ ഫോം, സ്റ്റാറ്റ്സ്, Win/Draw/Loss സാധ്യത എന്നിവ മലയാളത്തിൽ പറയുക.`);
+          box.textContent = aiReply;
+          speakMalayalam(aiReply);
+          return;
+        } catch (err) {}
+      }
+
+      const all = getVisibleMatches();
+      const matched = selectedMatchObj || all.find(m =>
+        inputVal.toLowerCase().includes(m.home.toLowerCase()) ||
+        inputVal.toLowerCase().includes(m.away.toLowerCase())
+      ) || null;
+
+      const { displayText, voiceMalayalam } = computeLocalMalayalamPrediction(inputVal, matched);
+      box.textContent = displayText;
+      speakMalayalam(voiceMalayalam);
+    }
+
+    function appendLog(sender, text, cls) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = cls;
+      div.innerHTML = `<b>${sender}:</b> ${text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function startVoiceCall() {
+      const statusEl = document.getElementById("voiceStatus");
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        alert("നിങ്ങളുടെ ബ്രൗസറിൽ വോയ്സ് പിന്തുണയില്ല. Google Chrome ഉപയോഗിക്കുക.");
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ml-IN";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      statusEl.textContent = "കേൾക്കുന്നു... ചോദിക്കാനുള്ളത് പറയുക";
+
+      recognition.onresult = async (event) => {
+        const spokenText = event.results[0][0].transcript;
+        appendLog("നിങ്ങൾ", spokenText, "msg-user");
+
+        const apiKey = getActiveOwnerApiKey();
+        if (isOwnerUnlocked && apiKey) {
+          statusEl.textContent = "മറുപടി തയ്യാറാക്കുന്നു...";
+          try {
+            const aiReply = await askGeminiInMalayalam(apiKey, spokenText);
+            appendLog("AI", aiReply, "msg-ai");
+            speakMalayalam(aiReply);
+            statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
+            return;
+          } catch (e) {}
+        }
+
+        const all = getVisibleMatches();
+        const matched = all.find(m =>
+          spokenText.toLowerCase().includes(m.home.toLowerCase()) ||
+          spokenText.toLowerCase().includes(m.away.toLowerCase()) ||
+          spokenText.toLowerCase().includes(m.league.toLowerCase())
+        ) || null;
+
+        const { voiceMalayalam } = computeLocalMalayalamPrediction(spokenText, matched);
+        const replyMalayalam = `ചോദിച്ചതിന്റെ മറുപടി: ${voiceMalayalam}`;
+        appendLog("AI", replyMalayalam, "msg-ai");
+        speakMalayalam(replyMalayalam);
+        statusEl.textContent = "മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
+      };
+
+      recognition.onerror = () => {
+        const errMalayalam = "ശബ്ദം വ്യക്തമായി കേൾക്കാൻ കഴിഞ്ഞില്ല. ഒന്നുകൂടി വ്യക്തമായി പറയുക.";
+        statusEl.textContent = errMalayalam;
+        speakMalayalam(errMalayalam);
+      };
+
+      recognition.start();
+    }
+
+    document.addEventListener("DOMContentLoaded", renderMatches);
+    renderMatches();
+  </script>
+</body>
+</html>
