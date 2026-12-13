@@ -269,11 +269,12 @@
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "goalmind_owner_pin_v20";
-    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v20";
-    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v20";
-    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v20";
-    const AI_MATCHES_CACHE_KEY = "goalmind_ai_matches_cache_v20";
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v21";
+    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v21";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v21";
+    const VOICE_PREF_KEY = "goalmind_owner_voice_pref_v21";
+    const AI_MATCHES_CACHE_KEY = "goalmind_ai_matches_cache_v21";
+    const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
     const fallbackMatches = [
       { league: "ISL", home: "Mumbai City FC", away: "East Bengal FC", dateTime: "ഇന്ന് • 5:00 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 80, strengthB: 77 },
@@ -543,7 +544,7 @@
 
     async function fetchTodayMatchesFromGemini(apiKey) {
       const todayStr = new Date().toISOString().slice(0, 10);
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const prompt = `Date: ${todayStr}. List up to 6 football matches across ISL, Premier League, La Liga, UCL, Bundesliga, Ligue 1 for today (${todayStr}). Return ONLY a valid JSON array with objects having keys: league, home, away, dateTime, formA, formB, strengthA, strengthB. No markdown, no extra text.`;
 
       const res = await fetch(endpoint, {
@@ -711,7 +712,7 @@
     }
 
     async function askGeminiInMalayalam(apiKey, userPrompt) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const prompt = `നീ ഒരു ഫുട്ബോൾ വിദഗ്ധനാണ്. ഉപയോക്താവ് ചോദിക്കുന്ന ചോദ്യത്തിന് നേരിട്ടും വ്യക്തവുമായ മലയാളത്തിൽ ഉത്തരം നൽകുക. ചോദ്യം: ${userPrompt}`;
 
       const res = await fetch(endpoint, {
