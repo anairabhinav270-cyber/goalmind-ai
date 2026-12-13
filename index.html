@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoalMind AI — My Matches & Malayalam Voice</title>
+  <title>GoalMind AI — Matches, Predictor & Custom Voice</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -11,7 +11,6 @@
       --card2: #0c1426;
       --accent: #22c55e;
       --accent2: #38bdf8;
-      --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: rgba(255,255,255,0.09);
@@ -37,8 +36,14 @@
       background: var(--card);
       border-radius: 16px;
       border: 1px solid var(--border);
+      user-select: none;
     }
-    .header h1 { margin: 0; font-size: 1.45rem; color: var(--accent); }
+    .header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--accent);
+      cursor: pointer;
+    }
     .header p { margin: 6px 0 0; color: var(--muted); font-size: 0.88rem; }
     .card {
       background: var(--card);
@@ -80,14 +85,6 @@
       background: rgba(255,255,255,0.08);
       color: var(--text);
       border: 1px solid var(--border);
-    }
-    button.danger-btn {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      margin-top: 8px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
     }
     .match-list {
       display: flex;
@@ -148,24 +145,32 @@
 </head>
 <body>
   <div class="container">
+    <!-- Tap title 5 times to open Secret Owner Panel -->
     <div class="header">
-      <h1>⚽ GoalMind AI</h1>
-      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — എന്റെ മത്സരങ്ങൾ & മലയാളം വോയ്സ്</p>
+      <h1 id="secretHeaderTitle" onclick="handleSecretTitleTap()">⚽ GoalMind AI</h1>
+      <p>ISL • UCL • La Liga • Bundesliga • Ligue 1 • Premier League — മലയാളം പ്രെഡിക്ടർ & ഇഷ്ട വോയ്സ്</p>
     </div>
 
-    <!-- Owner PIN & Direct Match Editor -->
-    <div class="card">
-      <h2>🔒 എന്റെ മത്സരങ്ങൾ ചേർക്കുക / എഡിറ്റ് ചെയ്യുക (നിങ്ങൾക്ക് മാത്രം)</h2>
+    <!-- Hidden Secret Owner Panel (Only visible after 5 taps on GoalMind AI) -->
+    <div id="secretOwnerCard" class="card hidden">
+      <h2>🔐 സ്വകാര്യ മോഡ് (നിങ്ങൾക്ക് മാത്രം)</h2>
 
       <div id="pinLockedBox">
-        <label for="ownerPinInput">നിങ്ങളുടെ PIN നൽകുക (ആദ്യം തുറക്കുമ്പോൾ പുതിയ PIN സെറ്റ് ചെയ്യാം):</label>
-        <input id="ownerPinInput" type="password" placeholder="ഉദാ: 1234" />
-        <button onclick="unlockOwnerSection()">🔓 അൺലോക്ക് ചെയ്യുക</button>
-        <div id="pinStatus" class="status">ലോക്ക് ചെയ്തിരിക്കുന്നു — മറ്റുള്ളവർക്ക് കാണാൻ കഴിയില്ല.</div>
+        <label for="ownerPinInput">നിങ്ങളുടെ രഹസ്യ PIN നൽകുക (ആദ്യം തുറക്കുമ്പോൾ പുതിയ PIN സെറ്റ് ചെയ്യാം):</label>
+        <input id="ownerPinInput" type="password" placeholder="PIN നൽകുക" />
+        <button onclick="unlockOwnerSection()">തുടരുക</button>
+        <button class="ghost" onclick="hideSecretCard()">മറയ്ക്കുക</button>
+        <div id="pinStatus" class="status"></div>
       </div>
 
       <div id="ownerUnlockedBox" class="hidden">
-        <div class="status" style="color:#4ade80;margin-bottom:8px;">✅ അൺലോക്ക് ചെയ്തു — ഇവിടെ ചേർക്കുന്ന മത്സരങ്ങൾ നിങ്ങൾക്ക് മാത്രമേ കാണൂ.</div>
+        <div class="status" style="color:#4ade80;margin-bottom:8px;">✅ സജീവമാക്കി — ഈ API Key-യും മാച്ചുകളും നിങ്ങൾക്ക് മാത്രം.</div>
+
+        <label for="ownerApiKeyInput">നിങ്ങളുടെ Gemini API Key:</label>
+        <input id="ownerApiKeyInput" type="password" placeholder="AIzaSy... (നിങ്ങളുടെ API Key ഇവിടെ നൽകുക)" />
+        <button onclick="saveOwnerApiKey()">API Key സേവ് ചെയ്യുക</button>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
 
         <div class="row2">
           <div>
@@ -184,7 +189,6 @@
             <input id="newTime" type="text" placeholder="ഇന്ന് • 7:30 PM IST" />
           </div>
         </div>
-
         <div class="row2">
           <div>
             <label for="newTeamA">ടീം A</label>
@@ -195,51 +199,53 @@
             <input id="newTeamB" type="text" placeholder="ഉദാ: Punjab FC" />
           </div>
         </div>
-
-        <div class="row2">
-          <div>
-            <label for="newStrengthA">ടീം A കരുത്ത് (50-95)</label>
-            <input id="newStrengthA" type="number" min="50" max="95" value="78" />
-          </div>
-          <div>
-            <label for="newStrengthB">ടീം B കരുത്ത് (50-95)</label>
-            <input id="newStrengthB" type="number" min="50" max="95" value="75" />
-          </div>
-        </div>
-
-        <button onclick="addPrivateMatch()">➕ എന്റെ ലിസ്റ്റിലേക്ക് ചേർക്കുക</button>
-        <button class="ghost" onclick="lockOwnerSection()">🔒 ലോക്ക് ചെയ്യുക</button>
+        <button onclick="addPrivateMatch()">➕ മത്സരം ചേർക്കുക</button>
+        <button class="ghost" onclick="lockAndHideSecretCard()">മറയ്ക്കുക</button>
       </div>
     </div>
 
     <!-- Matches Selection List -->
     <div class="card">
       <h2>🗓️ മത്സരങ്ങൾ തിരഞ്ഞെടുക്കുക (Select to Predict)</h2>
-      <button onclick="renderMatches()">🔄 ലിസ്റ്റ് പുതുക്കുക</button>
+      <button onclick="renderMatches()">🔄 ലിസ്റ്റ് കാണിക്കുക</button>
       <div id="matchList" class="match-list"></div>
     </div>
 
     <!-- Malayalam Prediction Box -->
     <div class="card">
       <h2>📊 മലയാളം Prediction</h2>
-      <input id="selectedMatchInput" type="text" placeholder="മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്യുക" />
-      <button onclick="predictMatchInstant()">⚡ മലയാളത്തിൽ Predict ചെയ്യുക</button>
+      <input id="selectedMatchInput" type="text" placeholder="മുകളിൽ നിന്ന് ഒരു മത്സരം സെലക്ട് ചെയ്യുക അല്ലെങ്കിൽ ടീം പേര് നൽകുക" />
+      <button onclick="predictMatch()">⚡ മലയാളത്തിൽ Predict ചെയ്യുക</button>
       <div id="predictionBox" class="result-box"></div>
     </div>
 
-    <!-- Custom Malayalam Voice & Always Malayalam Reply -->
+    <!-- Preferred Voice Selector & Always Malayalam Reply -->
     <div class="card">
-      <h2>🎙️ മലയാളം വോയ്സ് (ഇഷ്ടമുള്ള ശബ്ദം & എപ്പോഴും മലയാളം മറുപടി)</h2>
+      <h2>🎙️ മലയാളം വോയ്സ് (നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ശബ്ദം തിരഞ്ഞെടുക്കാം)</h2>
 
-      <label for="voiceSelect">നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ശബ്ദം തിരഞ്ഞെടുക്കുക:</label>
-      <select id="voiceSelect" onchange="previewSelectedVoice()"></select>
+      <label for="voiceSelect">ഇഷ്ടമുള്ള ശബ്ദം തിരഞ്ഞെടുക്കുക (Preferred Voice):</label>
+      <select id="voiceSelect" onchange="onVoiceChanged()"></select>
 
-      <label for="rateSelect">സംസാര വേഗത:</label>
-      <select id="rateSelect">
-        <option value="0.85">കുറച്ച് സാവധാനം (0.85x)</option>
-        <option value="1.0" selected>സാധാരണ (1.0x)</option>
-        <option value="1.15">കുറച്ച് വേഗത്തിൽ (1.15x)</option>
-      </select>
+      <div class="row2">
+        <div>
+          <label for="rateSelect">വേഗത (Speed):</label>
+          <select id="rateSelect" onchange="saveVoicePrefs()">
+            <option value="0.85">കുറച്ച് സാവധാനം (0.85x)</option>
+            <option value="1.0" selected>സാധാരണ (1.0x)</option>
+            <option value="1.15">കുറച്ച് വേഗത്തിൽ (1.15x)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pitchSelect">ശബ്ദ ഉയരം (Pitch):</label>
+          <select id="pitchSelect" onchange="saveVoicePrefs()">
+            <option value="0.85">കുറച്ച് ഗൗരവം (Low)</option>
+            <option value="1.0" selected>സാധാരണ (Normal)</option>
+            <option value="1.15">കുറച്ച് ഉയർന്നത് (High)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="ghost" onclick="previewSelectedVoice()">🔊 തിരഞ്ഞെടുത്ത ശബ്ദം കേട്ട് നോക്കുക</button>
 
       <button id="talkBtn" class="secondary" onclick="startVoiceCall()">
         📞 ചോദിക്കുക (മലയാളത്തിൽ മറുപടി കേൾക്കാം)
@@ -252,8 +258,10 @@
   </div>
 
   <script>
-    const PIN_STORAGE_KEY = "goalmind_owner_pin_v1";
-    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v1";
+    const PIN_STORAGE_KEY = "goalmind_owner_pin_v4";
+    const API_KEY_STORAGE = "goalmind_owner_gemini_key_v4";
+    const PRIVATE_MATCHES_KEY = "goalmind_private_matches_v4";
+    const VOICE_PREF_KEY = "goalmind_preferred_voice_v4";
 
     const publicMatches = [
       { league: "ISL", home: "Kerala Blasters", away: "Punjab FC", dateTime: "Upcoming • 7:30 PM IST", formA: "WWDLW", formB: "WDLWW", strengthA: 76, strengthB: 75 },
@@ -263,9 +271,82 @@
       { league: "Bundesliga", home: "Borussia Dortmund", away: "Bayer Leverkusen", dateTime: "Upcoming • 1:00 AM IST", formA: "WDLWW", formB: "WWWDW", strengthA: 78, strengthB: 84 }
     ];
 
+    let tapCount = 0;
+    let tapResetTimer = null;
     let isOwnerUnlocked = false;
     let selectedMatchObj = null;
     let availableVoices = [];
+
+    function handleSecretTitleTap() {
+      tapCount += 1;
+      clearTimeout(tapResetTimer);
+      tapResetTimer = setTimeout(() => { tapCount = 0; }, 2000);
+
+      if (tapCount >= 5) {
+        tapCount = 0;
+        document.getElementById("secretOwnerCard").classList.remove("hidden");
+      }
+    }
+
+    function hideSecretCard() {
+      document.getElementById("secretOwnerCard").classList.add("hidden");
+    }
+
+    function lockAndHideSecretCard() {
+      isOwnerUnlocked = false;
+      document.getElementById("ownerPinInput").value = "";
+      document.getElementById("ownerUnlockedBox").classList.add("hidden");
+      document.getElementById("pinLockedBox").classList.remove("hidden");
+      document.getElementById("secretOwnerCard").classList.add("hidden");
+      renderMatches();
+    }
+
+    function unlockOwnerSection() {
+      const entered = document.getElementById("ownerPinInput").value.trim();
+      if (!entered) {
+        alert("ദയവായി ഒരു PIN നൽകുക!");
+        return;
+      }
+
+      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+      if (!savedPin) {
+        localStorage.setItem(PIN_STORAGE_KEY, entered);
+        isOwnerUnlocked = true;
+        document.getElementById("pinLockedBox").classList.add("hidden");
+        document.getElementById("ownerUnlockedBox").classList.remove("hidden");
+        document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+        renderMatches();
+        alert("പുതിയ രഹസ്യ PIN സെറ്റ് ചെയ്തു!");
+        return;
+      }
+
+      if (entered === savedPin) {
+        isOwnerUnlocked = true;
+        document.getElementById("pinLockedBox").classList.add("hidden");
+        document.getElementById("ownerUnlockedBox").classList.remove("hidden");
+        document.getElementById("ownerApiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+        renderMatches();
+      } else {
+        document.getElementById("pinStatus").textContent = "PIN തെറ്റാണ്! വീണ്ടും ശ്രമിക്കുക.";
+      }
+    }
+
+    function saveOwnerApiKey() {
+      if (!isOwnerUnlocked) return;
+      const key = document.getElementById("ownerApiKeyInput").value.trim();
+      if (!key) {
+        localStorage.removeItem(API_KEY_STORAGE);
+        alert("API Key നീക്കം ചെയ്തു.");
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, key);
+      alert("നിങ്ങളുടെ API Key സേവ് ചെയ്തു!");
+    }
+
+    function getActiveOwnerApiKey() {
+      if (!isOwnerUnlocked) return "";
+      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    }
 
     function getPrivateMatches() {
       try {
@@ -283,54 +364,12 @@
       } catch (e) {}
     }
 
-    function unlockOwnerSection() {
-      const entered = document.getElementById("ownerPinInput").value.trim();
-      if (!entered) {
-        alert("ദയവായി ഒരു PIN നൽകുക!");
-        return;
-      }
-
-      const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
-      if (!savedPin) {
-        localStorage.setItem(PIN_STORAGE_KEY, entered);
-        isOwnerUnlocked = true;
-        document.getElementById("pinLockedBox").classList.add("hidden");
-        document.getElementById("ownerUnlockedBox").classList.remove("hidden");
-        renderMatches();
-        alert("നിങ്ങളുടെ പുതിയ രഹസ്യ PIN സെറ്റ് ചെയ്തു!");
-        return;
-      }
-
-      if (entered === savedPin) {
-        isOwnerUnlocked = true;
-        document.getElementById("pinLockedBox").classList.add("hidden");
-        document.getElementById("ownerUnlockedBox").classList.remove("hidden");
-        renderMatches();
-      } else {
-        document.getElementById("pinStatus").textContent = "PIN തെറ്റാണ്! വീണ്ടും ശ്രമിക്കുക.";
-      }
-    }
-
-    function lockOwnerSection() {
-      isOwnerUnlocked = false;
-      document.getElementById("ownerPinInput").value = "";
-      document.getElementById("ownerUnlockedBox").classList.add("hidden");
-      document.getElementById("pinLockedBox").classList.remove("hidden");
-      document.getElementById("pinStatus").textContent = "ലോക്ക് ചെയ്തു — സ്വകാര്യ മത്സരങ്ങൾ മറച്ചു.";
-      renderMatches();
-    }
-
     function addPrivateMatch() {
-      if (!isOwnerUnlocked) {
-        alert("ആദ്യം PIN നൽകി അൺലോക്ക് ചെയ്യുക!");
-        return;
-      }
+      if (!isOwnerUnlocked) return;
       const league = document.getElementById("newLeague").value || "ISL";
       const home = document.getElementById("newTeamA").value.trim();
       const away = document.getElementById("newTeamB").value.trim();
       const dateTime = document.getElementById("newTime").value.trim() || "സ്വകാര്യ മത്സരം";
-      const sA = Math.max(50, Math.min(95, Number(document.getElementById("newStrengthA").value) || 76));
-      const sB = Math.max(50, Math.min(95, Number(document.getElementById("newStrengthB").value) || 75));
 
       if (!home || !away) {
         alert("രണ്ട് ടീമുകളുടെയും പേര് നൽകുക!");
@@ -339,32 +378,22 @@
 
       const priv = getPrivateMatches();
       priv.unshift({
-        id: Date.now(),
         league,
         home,
         away,
         dateTime,
         formA: "WWDLW",
         formB: "WDLWW",
-        strengthA: sA,
-        strengthB: sB,
+        strengthA: 77,
+        strengthB: 75,
         isPrivate: true
       });
       savePrivateMatches(priv);
-
       document.getElementById("newTeamA").value = "";
       document.getElementById("newTeamB").value = "";
       document.getElementById("newTime").value = "";
       renderMatches();
-      alert(`${home} vs ${away} നിങ്ങളുടെ സ്വകാര്യ ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
-    }
-
-    function deletePrivateMatch(event, id) {
-      event.stopPropagation();
-      if (!isOwnerUnlocked) return;
-      const updated = getPrivateMatches().filter(item => item.id !== id);
-      savePrivateMatches(updated);
-      renderMatches();
+      alert(`${home} vs ${away} ലിസ്റ്റിലേക്ക് ചേർത്തു!`);
     }
 
     function getVisibleMatches() {
@@ -374,12 +403,38 @@
       return [...publicMatches];
     }
 
+    function getVoicePrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(VOICE_PREF_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveVoicePrefs() {
+      try {
+        const select = document.getElementById("voiceSelect");
+        const chosenVoice = availableVoices[Number(select.value)];
+        const prefs = {
+          voiceName: chosenVoice ? chosenVoice.name : "",
+          voiceLang: chosenVoice ? chosenVoice.lang : "",
+          rate: document.getElementById("rateSelect").value || "1.0",
+          pitch: document.getElementById("pitchSelect").value || "1.0"
+        };
+        localStorage.setItem(VOICE_PREF_KEY, JSON.stringify(prefs));
+      } catch (e) {}
+    }
+
     function populateVoiceList() {
       if (!("speechSynthesis" in window)) return;
       availableVoices = window.speechSynthesis.getVoices() || [];
       const select = document.getElementById("voiceSelect");
-      const previousValue = select.value;
+      const prefs = getVoicePrefs();
+      const previousIndex = select.value;
       select.innerHTML = "";
+
+      if (prefs.rate) document.getElementById("rateSelect").value = prefs.rate;
+      if (prefs.pitch) document.getElementById("pitchSelect").value = prefs.pitch;
 
       if (!availableVoices.length) {
         const opt = document.createElement("option");
@@ -397,8 +452,16 @@
         select.appendChild(opt);
       });
 
-      if (previousValue && availableVoices[Number(previousValue)]) {
-        select.value = previousValue;
+      if (prefs.voiceName) {
+        const savedIdx = availableVoices.findIndex(v => v.name === prefs.voiceName && v.lang === prefs.voiceLang);
+        if (savedIdx >= 0) {
+          select.value = String(savedIdx);
+          return;
+        }
+      }
+
+      if (previousIndex && availableVoices[Number(previousIndex)]) {
+        select.value = previousIndex;
       } else {
         const mlIdx = availableVoices.findIndex(v => v.lang && v.lang.toLowerCase().startsWith("ml"));
         if (mlIdx >= 0) select.value = String(mlIdx);
@@ -412,17 +475,26 @@
       const select = document.getElementById("voiceSelect");
       const chosenVoice = availableVoices[Number(select.value)];
       const rate = Number(document.getElementById("rateSelect").value || 1.0);
+      const pitch = Number(document.getElementById("pitchSelect").value || 1.0);
 
       if (chosenVoice) {
         utter.voice = chosenVoice;
+        utter.lang = chosenVoice.lang || "ml-IN";
+      } else {
+        utter.lang = "ml-IN";
       }
-      utter.lang = "ml-IN";
       utter.rate = rate;
+      utter.pitch = pitch;
       window.speechSynthesis.speak(utter);
     }
 
+    function onVoiceChanged() {
+      saveVoicePrefs();
+      previewSelectedVoice();
+    }
+
     function previewSelectedVoice() {
-      speakMalayalamAlways("നമസ്കാരം! ഈ മലയാളം ശബ്ദം ഇപ്പോൾ തിരഞ്ഞെടുത്തിരിക്കുന്നു.");
+      speakMalayalamAlways("നമസ്കാരം! നിങ്ങൾ തിരഞ്ഞെടുത്ത ശബ്ദം ഇതാണ്.");
     }
 
     if ("speechSynthesis" in window) {
@@ -443,21 +515,20 @@
         div.innerHTML = `
           <span class="league-tag">${badge}${m.league}</span>
           <div class="match-teams">${idx + 1}. ${m.home} vs ${m.away}</div>
-          <div class="match-meta">${m.dateTime} • കരുത്ത്: ${m.strengthA} vs ${m.strengthB}</div>
-          ${m.isPrivate && isOwnerUnlocked ? `<button type="button" class="danger-btn" onclick="deletePrivateMatch(event, ${m.id})">🗑️ നീക്കം ചെയ്യുക</button>` : ""}
+          <div class="match-meta">${m.dateTime} • Form: ${m.formA} vs ${m.formB}</div>
         `;
         div.onclick = () => {
           document.querySelectorAll(".match-item").forEach(el => el.classList.remove("selected"));
           div.classList.add("selected");
           selectedMatchObj = m;
           document.getElementById("selectedMatchInput").value = label;
-          predictMatchInstant();
+          predictMatch();
         };
         listEl.appendChild(div);
       });
     }
 
-    function computeMalayalamPrediction(queryText, matchObj) {
+    function computeLocalMalayalamPrediction(queryText, matchObj) {
       let sA = matchObj ? matchObj.strengthA : 75;
       let sB = matchObj ? matchObj.strengthB : 72;
 
@@ -507,11 +578,44 @@
       return { displayText, voiceMalayalam };
     }
 
-    function predictMatchInstant() {
+    async function askGeminiInMalayalam(apiKey, userPrompt) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = `നീ ഒരു ഫുട്ബോൾ വിദഗ്ധനാണ്. ഉപയോക്താവ് എന്ത് ഭാഷയിൽ ചോദിച്ചാലും നീ എപ്പോഴും ലളിതവും വ്യക്തവുമായ മലയാളത്തിൽ മാത്രം മറുപടി നൽകുക. Win/Draw/Loss ശതമാനവും പ്രധാന സ്റ്റാറ്റ്സും ഉൾപ്പെടുത്തുക. ചോദ്യം: ${userPrompt}`;
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+
+      if (!res.ok) throw new Error("API error " + res.status);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Empty response");
+      return text.trim();
+    }
+
+    async function predictMatch() {
       const inputVal = document.getElementById("selectedMatchInput").value.trim();
       if (!inputVal && !selectedMatchObj) {
         alert("ആദ്യം ഒരു മത്സരം തിരഞ്ഞെടുക്കുക!");
         return;
+      }
+
+      const box = document.getElementById("predictionBox");
+      box.style.display = "block";
+
+      const apiKey = getActiveOwnerApiKey();
+      if (apiKey) {
+        box.textContent = "⏳ മലയാളത്തിൽ വിശകലനം ചെയ്യുന്നു...";
+        try {
+          const aiReply = await askGeminiInMalayalam(apiKey, `${inputVal} എന്ന ഫുട്ബോൾ മത്സരത്തിന്റെ നിലവിലെ ഫോം, സ്റ്റാറ്റ്സ്, Win/Draw/Loss സാധ്യത എന്നിവ മലയാളത്തിൽ പറയുക.`);
+          box.textContent = aiReply;
+          speakMalayalamAlways(aiReply);
+          return;
+        } catch (err) {}
       }
 
       const all = getVisibleMatches();
@@ -520,9 +624,7 @@
         inputVal.toLowerCase().includes(m.away.toLowerCase())
       ) || null;
 
-      const { displayText, voiceMalayalam } = computeMalayalamPrediction(inputVal, matched);
-      const box = document.getElementById("predictionBox");
-      box.style.display = "block";
+      const { displayText, voiceMalayalam } = computeLocalMalayalamPrediction(inputVal, matched);
       box.textContent = displayText;
       speakMalayalamAlways(voiceMalayalam);
     }
@@ -552,9 +654,21 @@
 
       statusEl.textContent = "🎤 കേൾക്കുന്നു... നിങ്ങൾക്ക് ചോദിക്കാനുള്ളത് പറയൂ";
 
-      recognition.onresult = (event) => {
+      recognition.onresult = async (event) => {
         const spokenText = event.results[0][0].transcript;
         appendLog("നിങ്ങൾ", spokenText, "msg-user");
+
+        const apiKey = getActiveOwnerApiKey();
+        if (apiKey) {
+          statusEl.textContent = "⏳ മലയാളത്തിൽ മറുപടി തയ്യാറാക്കുന്നു...";
+          try {
+            const aiReply = await askGeminiInMalayalam(apiKey, spokenText);
+            appendLog("AI (മലയാളം)", aiReply, "msg-ai");
+            speakMalayalamAlways(aiReply);
+            statusEl.textContent = "മലയാളത്തിൽ മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
+            return;
+          } catch (e) {}
+        }
 
         const all = getVisibleMatches();
         const matched = all.find(m =>
@@ -563,23 +677,4 @@
           spokenText.toLowerCase().includes(m.league.toLowerCase())
         ) || null;
 
-        const { voiceMalayalam } = computeMalayalamPrediction(spokenText, matched);
-        const replyMalayalam = `നിങ്ങൾ ചോദിച്ചതിന്റെ മലയാളം മറുപടി ഇതാ: ${voiceMalayalam}`;
-        appendLog("AI (മലയാളം)", replyMalayalam, "msg-ai");
-        speakMalayalamAlways(replyMalayalam);
-        statusEl.textContent = "മലയാളത്തിൽ മറുപടി നൽകി. വീണ്ടും ചോദിക്കാൻ ബട്ടൺ അമർത്തുക.";
-      };
-
-      recognition.onerror = (event) => {
-        const errMalayalam = "ശബ്ദം വ്യക്തമായി കേൾക്കാൻ കഴിഞ്ഞില്ല. ഒന്നുകൂടി വ്യക്തമായി പറയുക.";
-        statusEl.textContent = errMalayalam;
-        speakMalayalamAlways(errMalayalam);
-      };
-
-      recognition.start();
-    }
-
-    renderMatches();
-  </script>
-</body>
-</html>
+        const { voiceMalayalam } = computeLocalMalayalamPrediction(spokenText,
